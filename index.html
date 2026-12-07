@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MiLive - Streaming & Social</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0f0f13; color: #fff; padding-bottom: 70px; }
+  .hidden { display: none !important; }
+  header { background: #181820; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; border-bottom: 1px solid #2a2a35; }
+  .logo { font-size: 22px; font-weight: 800; background: linear-gradient(45deg, #ff2a85, #ff7b00); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .wallet-badge { background: #252532; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; color: #00e676; border: 1px solid #00e67644; }
+  #auth-screen { padding: 24px 16px; max-width: 420px; margin: 20px auto; background: #181820; border-radius: 16px; border: 1px solid #2a2a35; }
+  #auth-screen h2 { text-align: center; margin-bottom: 18px; color: #ff2a85; }
+  input, select, textarea { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #333; background: #0f0f13; color: #fff; font-size: 14px; }
+  button { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; transition: 0.2s; }
+  .btn-primary { background: linear-gradient(45deg, #ff2a85, #ff7b00); color: #fff; }
+  .btn-secondary { background: #2a2a35; color: #ddd; margin-top: 8px; }
+  .btn-green { background: #00c853; color: #000; }
+  .btn-danger { background: #ff1744; color: #fff; }
+    .stories-bar { display: flex; gap: 12px; padding: 14px 16px; overflow-x: auto; background: #14141b; border-bottom: 1px solid #222; }
+  .story-item { flex: 0 0 auto; text-align: center; width: 68px; cursor: pointer; }
+  .story-ring { width: 62px; height: 62px; border-radius: 50%; padding: 3px; background: linear-gradient(45deg, #ff2a85, #ff7b00); margin: 0 auto 4px; }
+  .story-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #0f0f13; background: #222; }
+  .story-name { font-size: 11px; color: #ccc; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .section { padding: 14px 16px; max-width: 600px; margin: 0 auto; }
+  .card { background: #181820; border-radius: 14px; padding: 14px; margin-bottom: 16px; border: 1px solid #282834; }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .user-tag { font-weight: bold; font-size: 15px; display: flex; align-items: center; gap: 6px; }
+  .fame-badge { background: #ff7b0022; color: #ff9800; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+  .media-box { width: 100%; border-radius: 10px; max-height: 360px; object-fit: cover; background: #000; margin-bottom: 10px; }
+  .card-actions { display: flex; gap: 8px; margin-top: 10px; }
+  .card-actions button { padding: 8px; font-size: 13px; }
+  .live-container { position: relative; background: #000; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+  video#camera-preview { width: 100%; height: 340px; object-fit: cover; display: block; background: #111; }
+  .live-badge { position: absolute; top: 12px; left: 12px; background: #ff1744; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
+  .chat-box { height: 180px; overflow-y: auto; background: #121218; border-radius: 10px; padding: 10px; margin-bottom: 10px; border: 1px solid #262630; font-size: 13px; }
+  .chat-msg { margin-bottom: 6px; line-height: 1.4; }
+  .chat-msg strong { color: #ff7b00; }
+  .chat-tip { background: #00e67622; border-left: 3px solid #00e676; padding: 4px 8px; border-radius: 4px; color: #00e676; }
+  nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #181820; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #2a2a35; z-index: 100; }
+  nav.bottom-nav button { background: none; color: #888; font-size: 12px; padding: 4px; border-radius: 0; }
+  nav.bottom-nav button.active { color: #ff2a85; font-weight: bold; }
+  #story-modal { position: fixed; inset: 0; background: #000d; z-index: 200; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
+  #story-modal img { max-width: 100%; max-height: 75vh; border-radius: 12px; }
+</style>
+</head>
+<body>
+<header id="main-header" class="hidden">
+  <div class="logo">MiLive</div>
+  <div style="display:flex; gap:8px; align-items:center;">
+    <span class="wallet-badge" id="user-diamonds">💎 0 USDT</span>
+    <button onclick="logout()" style="width:auto; padding:6px 10px; font-size:12px; background:#2a2a35; color:#fff;">Salir</button>
+  </div>
+</header>
+
+<div id="auth-screen">
+  <div class="logo" style="text-align:center; font-size:32px; margin-bottom:6px;">MiLive</div>
+  <p style="text-align:center; color:#888; font-size:13px; margin-bottom:20px;">Transmisiones en vivo, historias y red social</p>
+  <div id="login-form">
+    <h2>Iniciar Sesión</h2>
+    <input type="text" id="login-user" placeholder="Nombre de usuario">
+    <input type="password" id="login-pass" placeholder="Contraseña">
+    <button class="btn-primary" onclick="handleLogin()">Entrar</button>
+    <button class="btn-secondary" onclick="toggleAuth(true)">Crear cuenta nueva</button>
+  </div>
+  <div id="register-form" class="hidden">
+    <h2>Registro de Usuario</h2>
+    <input type="text" id="reg-name" placeholder="Nombre">
+    <input type="text" id="reg-lastname" placeholder="Apellido">
+    <input type="text" id="reg-id" placeholder="Número de identificación">
+    <input type="text" id="reg-country" placeholder="País">
+    <input type="text" id="reg-user" placeholder="Nombre de usuario (único)">
+    <input type="password" id="reg-pass" placeholder="Contraseña">
+    <button class="btn-primary" onclick="handleRegister()">Registrarme</button>
+    <button class="btn-secondary" onclick="toggleAuth(false)">Ya tengo cuenta</button>
+  </div>
+</div>
+
+<div id="app-content" class="hidden">
+  <div class="stories-bar" id="stories-container">
+    <div class="story-item" onclick="document.getElementById('story-file').click()">
+      <div class="story-ring" style="display:flex; align-items:center; justify-content:center; background:#2a2a35; font-size:24px;">+</div>
+      <div class="story-name">Subir Historia</div>
+    </div>
+    <input type="file" id="story-file" accept="image/*" class="hidden" onchange="uploadStory(event)">
+  </div>
+    <div id="tab-feed" class="section">
+    <div class="card">
+      <h3 style="margin-bottom:10px; font-size:15px;">Publicar en el Feed</h3>
+      <textarea id="post-text" rows="2" placeholder="¿Qué estás pensando o compartiendo hoy?"></textarea>
+      <input type="file" id="post-media" accept="image/*,video/*">
+      <button class="btn-primary" onclick="createPost()">Publicar ahora</button>
+    </div>
+    <div id="feed-list"></div>
+  </div>
+
+  <div id="tab-live" class="section hidden">
+    <div class="card">
+      <div class="live-container">
+        <span class="live-badge">● EN VIVO</span>
+        <video id="camera-preview" autoplay playsinline muted></video>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="btn-primary" onclick="startCamera()">Iniciar Cámara</button>
+        <button class="btn-danger" onclick="stopCamera()">Detener</button>
+      </div>
+      <h4 style="margin-bottom:6px; font-size:14px;">Chat en Directo</h4>
+      <div class="chat-box" id="live-chat"></div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="chat-input" placeholder="Escribe un comentario..." style="margin:0;">
+        <button class="btn-primary" onclick="sendChat()" style="width:90px;">Enviar</button>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn-green" onclick="sendTip()">🎁 Enviar Propina (5 USDT)</button>
+        <button class="btn-secondary" onclick="reportStream()" style="margin:0; width:auto; padding:0 14px;">🚩 Reportar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-wallet" class="section hidden">
+    <div class="card">
+      <h3>Billetera MiLive</h3>
+      <p style="color:#aaa; font-size:13px; margin:8px 0 14px;">Compra diamantes USDT para enviar propinas en vivo o impulsar tus publicaciones.</p>
+      <select id="recharge-amount">
+        <option value="10">10 USDT - Paquete Básico</option>
+        <option value="25">25 USDT - Paquete Popular</option>
+        <option value="50">50 USDT - Paquete VIP</option>
+      </select>
+      <input type="text" id="recharge-ref" placeholder="Referencia o Hash de pago">
+      <button class="btn-green" onclick="requestRecharge()">Solicitar Recarga</button>
+    </div>
+    <div class="card" id="admin-panel">
+      <h3 style="color:#ff9800; margin-bottom:10px;">Panel Administrador (Órdenes)</h3>
+      <div id="orders-list" style="font-size:13px; color:#ccc;">No hay órdenes pendientes.</div>
+    </div>
+  </div>
+</div>
+
+<div id="story-modal" class="hidden" onclick="this.classList.add('hidden')">
+  <p id="story-author" style="margin-bottom:10px; font-weight:bold;"></p>
+  <img id="story-img" src="">
+  <p style="margin-top:12px; font-size:12px; color:#aaa;">Toca en cualquier lugar para cerrar</p>
+</div>
+
+<nav class="bottom-nav hidden" id="bottom-nav">
+  <button class="active" onclick="switchTab('feed', this)">🏠 Inicio</button>
+  <button onclick="switchTab('live', this)">🎥 En Vivo</button>
+  <button onclick="switchTab('wallet', this)">💎 Billetera</button>
+</nav>
+<script>
+const DB_URL = "https://firebaseio.com";
+let currentUser = JSON.parse(localStorage.getItem("milive_user") || "null");
+let localStream = null;
+
+window.onload = () => { if (currentUser) showApp(); };
+
+function toggleAuth(showRegister) {
+  document.getElementById("login-form").classList.toggle("hidden", showRegister);
+  document.getElementById("register-form").classList.toggle("hidden", !showRegister);
+}
+
+async function handleRegister() {
+  const user = document.getElementById("reg-user").value.trim();
+  const pass = document.getElementById("reg-pass").value.trim();
+  const name = document.getElementById("reg-name").value.trim();
+  const lastname = document.getElementById("reg-lastname").value.trim();
+  const docId = document.getElementById("reg-id").value.trim();
+  const country = document.getElementById("reg-country").value.trim();
+  if (!user || !pass || !name) return alert("Completa al menos nombre, usuario y contraseña.");
+  const userData = { user, pass, name, lastname, docId, country, balance: 20 };
+  await fetch(`${DB_URL}/users/${user}.json`, { method: "PUT", body: JSON.stringify(userData) });
+  currentUser = userData;
+  localStorage.setItem("milive_user", JSON.stringify(currentUser));
+  showApp();
+}
+
+async function handleLogin() {
+  const user = document.getElementById("login-user").value.trim();
+  const pass = document.getElementById("login-pass").value.trim();
+  if (!user || !pass) return alert("Ingresa usuario y contraseña.");
+  const res = await fetch(`${DB_URL}/users/${user}.json`);
+  const data = await res.json();
+  if (data && data.pass === pass) {
+    currentUser = data;
+    localStorage.setItem("milive_user", JSON.stringify(currentUser));
+    showApp();
+  } else { alert("Usuario o contraseña incorrectos."); }
+}
+
+function logout() { localStorage.removeItem("milive_user"); location.reload(); }
+
+function showApp() {
+  document.getElementById("auth-screen").classList.add("hidden");
+  document.getElementById("main-header").classList.remove("hidden");
+  document.getElementById("app-content").classList.remove("hidden");
+  document.getElementById("bottom-nav").classList.remove("hidden");
+  updateBalanceUI(); loadStories(); loadFeed(); loadChat(); loadOrders();
+}
+
+async function updateBalanceUI() {
+  const res = await fetch(`${DB_URL}/users/${currentUser.user}/balance.json`);
+  const bal = await res.json();
+  if (bal !== null) currentUser.balance = bal;
+  document.getElementById("user-diamonds").innerText = `💎 ${currentUser.balance} USDT`;
+}
+
+function switchTab(tab, btn) {
+  document.querySelectorAll(".section").forEach(s => s.classList.add("hidden"));
+  document.getElementById(`tab-${tab}`).classList.remove("hidden");
+  document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function uploadStory(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    await fetch(`${DB_URL}/stories.json`, { method: "POST", body: JSON.stringify({ user: currentUser.user, img: reader.result, time: Date.now() }) });
+    loadStories();
+  };
+  reader.readAsDataURL(file);
+}
+
+async function loadStories() {
+  const res = await fetch(`${DB_URL}/stories.json`);
+  const data = await res.json();
+  const container = document.getElementById("stories-container");
+  const addBtn = container.firstElementChild;
+  container.innerHTML = ""; container.appendChild(addBtn);
+  if (!data) return;
+  Object.values(data).reverse().forEach(st => {
+    const div = document.createElement("div");
+    div.className = "story-item";
+    div.innerHTML = `<div class="story-ring"><img src="${st.img}"></div><div class="story-name">${st.user}</div>`;
+    div.onclick = () => {
+      document.getElementById("story-author").innerText = `@${st.user}`;
+      document.getElementById("story-img").src = st.img;
+      document.getElementById("story-modal").classList.remove("hidden");
+    };
+    container.appendChild(div);
+  });
+}
+
+async function createPost() {
+  const text = document.getElementById("post-text").value.trim();
+  const file = document.getElementById("post-media").files[0];
+  if (!text && !file) return alert("Escribe algo o selecciona una foto/video.");
+  const savePost = async (mediaData, mediaType) => {
+    await fetch(`${DB_URL}/posts.json`, { method: "POST", body: JSON.stringify({ user: currentUser.user, text, media: mediaData || "", type: mediaType || "", fame: 1, likes: 0 }) });
+    document.getElementById("post-text").value = ""; document.getElementById("post-media").value = "";
+    loadFeed();
+  };
+  if (file) {
+    const reader = new FileReader();
+    reader.onload = () => savePost(reader.result, file.type.startsWith("video") ? "video" : "image");
+    reader.readAsDataURL(file);
+  } else { savePost("", ""); }
+}
+
+async function loadFeed() {
+  const res = await fetch(`${DB_URL}/posts.json`);
+  const data = await res.json();
+  const list = document.getElementById("feed-list");
+  list.innerHTML = "";
+  if (!data) return;
+  const entries = Object.entries(data).sort((a, b) => (b[1].fame || 0) - (a[1].fame || 0));
+  entries.forEach(([id, p]) => {
+    let mediaHtml = "";
+    if (p.media && p.type === "video") mediaHtml = `<video src="${p.media}" controls class="media-box"></video>`;
+    else if (p.media) mediaHtml = `<img src="${p.media}" class="media-box">`;
+    list.innerHTML += `<div class="card"><div class="card-header"><span class="user-tag">@${p.user}</span><span class="fame-badge">🔥 Fama: ${p.fame || 1}</span></div><p style="margin-bottom:10px; font-size:14px;">${p.text || ""}</p>${mediaHtml}<div class="card-actions"><button class="btn-secondary" onclick="likePost('${id}', ${p.likes || 0})">❤️ Me gusta (${p.likes || 0})</button><button class="btn-primary" onclick="boostPost('${id}', ${p.fame || 1})">🚀 Impulsar (2 USDT)</button></div></div>`;
+  });
+}async function likePost(id, currentLikes) {
+  await fetch(`${DB_URL}/posts/${id}/likes.json`, { method: "PUT", body: JSON.stringify(currentLikes + 1) });
+  loadFeed();
+}
+
+async function boostPost(id, currentFame) {
+  if (currentUser.balance < 2) return alert("Saldo insuficiente (necesitas 2 USDT).");
+  const newBal = currentUser.balance - 2;
+  await fetch(`${DB_URL}/users/${currentUser.user}/balance.json`, { method: "PUT", body: JSON.stringify(newBal) });
+  await fetch(`${DB_URL}/posts/${id}/fame.json`, { method: "PUT", body: JSON.stringify(currentFame + 10) });
+  updateBalanceUI(); loadFeed();
+}
+
+async function startCamera() {
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    document.getElementById("camera-preview").srcObject = localStream;
+  } catch (err) { alert("No se pudo acceder a la cámara. Asegúrate de dar permisos en el navegador."); }
+}
+
+function stopCamera() {
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); document.getElementById("camera-preview").srcObject = null; }
+}
+
+async function sendChat() {
+  const input = document.getElementById("chat-input");
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = "";
+  await fetch(`${DB_URL}/live_chat.json`, { method: "POST", body: JSON.stringify({ user: currentUser.user, text: msg, isTip: false }) });
+  loadChat();
+}
+
+async function sendTip() {
+  if (currentUser.balance < 5) return alert("Necesitas al menos 5 USDT para enviar propina.");
+  const newBal = currentUser.balance - 5;
+  await fetch(`${DB_URL}/users/${currentUser.user}/balance.json`, { method: "PUT", body: JSON.stringify(newBal) });
+  await fetch(`${DB_URL}/live_chat.json`, { method: "POST", body: JSON.stringify({ user: currentUser.user, text: "¡Envió una propina de 5 USDT! 💎", isTip: true }) });
+  updateBalanceUI(); loadChat();
+}
+
+async function loadChat() {
+  const res = await fetch(`${DB_URL}/live_chat.json`);
+  const data = await res.json();
+  const box = document.getElementById("live-chat");
+  box.innerHTML = "";
+  if (!data) return;
+  Object.values(data).slice(-25).forEach(m => {
+    box.innerHTML += `<div class="chat-msg ${m.isTip ? 'chat-tip' : ''}"><strong>${m.user}:</strong> ${m.text}</div>`;
+  });
+  box.scrollTop = box.scrollHeight;
+}
+setInterval(() => { if (currentUser) loadChat(); }, 4000);
+
+async function reportStream() {
+  await fetch(`${DB_URL}/reports.json`, { method: "POST", body: JSON.stringify({ by: currentUser.user, time: new Date().toISOString() }) });
+  alert("Reporte enviado a revisión.");
+}
+
+async function requestRecharge() {
+  const amount = parseInt(document.getElementById("recharge-amount").value);
+  const ref = document.getElementById("recharge-ref").value.trim();
+  if (!ref) return alert("Ingresa el número de referencia del pago.");
+  await fetch(`${DB_URL}/orders.json`, { method: "POST", body: JSON.stringify({ user: currentUser.user, amount, ref, status: "pendiente" }) });
+  document.getElementById("recharge-ref").value = "";
+  alert("Solicitud enviada. El administrador liberará tus diamantes pronto.");
+  loadOrders();
+}
+
+async function loadOrders() {
+  const res = await fetch(`${DB_URL}/orders.json`);
+  const data = await res.json();
+  const list = document.getElementById("orders-list");
+  if (!data) { list.innerHTML = "No hay órdenes."; return; }
+  list.innerHTML = "";
+  Object.entries(data).forEach(([id, o]) => {
+    if (o.status === "pendiente") {
+      list.innerHTML += `<div style="padding:8px 0; border-bottom:1px solid #333; display:flex; justify-content:space-between; align-items:center;"><span><strong>@${o.user}</strong>: ${o.amount} USDT (Ref: ${o.ref})</span><button class="btn-green" style="width:auto; padding:4px 10px; font-size:12px;" onclick="approveOrder('${id}', '${o.user}', ${o.amount})">Liberar</button></div>`;
+    }
+  });
+}async function likePost(id, currentLikes) {
+  await fetch(`${DB_URL}/posts/${id}/likes.json`, { method: "PUT", body: JSON.stringify(currentLikes + 1) });
+  loadFeed();
+}
+
+async function boostPost(id, currentFame) {
+  if (currentUser.balance < 2) return alert("Saldo insuficiente (necesitas 2 USDT).");
+  const newBal = currentUser.balance - 2;
+  await fetch(`${DB_URL}/users/${currentUser.user}/balance.json`, { method: "PUT", body: JSON.stringify(newBal) });
+  await fetch(`${DB_URL}/posts/${id}/fame.json`, { method: "PUT", body: JSON.stringify(currentFame + 10) });
+  updateBalanceUI(); loadFeed();
+}
+
+async function startCamera() {
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+    document.getElementById("camera-preview").srcObject = localStream;
+  } catch (err) { alert("No se pudo acceder a la cámara. Asegúrate de dar permisos en el navegador."); }
+}
+
+function stopCamera() {
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); document.getElementById("camera-preview").srcObject = null; }
+}
+
+async function sendChat() {
+  const input = document.getElementById("chat-input");
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = "";
+  await fetch(`${DB_URL}/live_chat.json`, { method: "POST", body: JSON.stringify({ user: currentUser.user, text: msg, isTip: false }) });
+  loadChat();
+}
+
+async function sendTip() {
+  if (currentUser.balance < 5) return alert("Necesitas al menos 5 USDT para enviar propina.");
+  const newBal = currentUser.balance - 5;
+  await fetch(`${DB_URL}/users/${currentUser.user}/balance.json`, { method: "PUT", body: JSON.stringify(newBal) });
+  await fetch(`${DB_URL}/live_chat.json`, { method: "POST", body: JSON.stringify({ user: currentUser.user, text: "¡Envió una propina de 5 USDT! 💎", isTip: true }) });
+  updateBalanceUI(); loadChat();
+}
+
+async function loadChat() {
+  const res = await fetch(`${DB_URL}/live_chat.json`);
+  const data = await res.json();
+  const box = document.getElementById("live-chat");
+  box.innerHTML = "";
+  if (!data) return;
+  Object.values(data).slice(-25).forEach(m => {
+    box.innerHTML += `<div class="chat-msg ${m.isTip ? 'chat-tip' : ''}"><strong>${m.user}:</strong> ${m.text}</div>`;
+  });
+  box.scrollTop = box.scrollHeight;
+}
+setInterval(() => { if (currentUser) loadChat(); }, 4000);
+
+async function reportStream() {
+  await fetch(`${DB_URL}/reports.json`, { method: "POST", body: JSON.stringify({ by: currentUser.user, time: new Date().toISOString() }) });
+  alert("Reporte enviado a revisión.");
+}
+
+async function requestRecharge() {
+  const amount = parseInt(document.getElementById("recharge-amount").value);
+  const ref = document.getElementById("recharge-ref").value.trim();
+  if (!ref) return alert("Ingresa el número de referencia del pago.");
+  await fetch(`${DB_URL}/orders.json`, { method: "POST", body: JSON.stringify({ user: currentUser.user, amount, ref, status: "pendiente" }) });
+  document.getElementById("recharge-ref").value = "";
+  alert("Solicitud enviada. El administrador liberará tus diamantes pronto.");
+  loadOrders();
+}
+
+async function loadOrders() {
+  const res = await fetch(`${DB_URL}/orders.json`);
+  const data = await res.json();
+  const list = document.getElementById("orders-list");
+  if (!data) { list.innerHTML = "No hay órdenes."; return; }
+  list.innerHTML = "";
+  Object.entries(data).forEach(([id, o]) => {
+    if (o.status === "pendiente") {
+      list.innerHTML += `<div style="padding:8px 0; border-bottom:1px solid #333; display:flex; justify-content:space-between; align-items:center;"><span><strong>@${o.user}</strong>: ${o.amount} USDT (Ref: ${o.ref})</span><button class="btn-green" style="width:auto; padding:4px 10px; font-size:12px;" onclick="approveOrder('${id}', '${o.user}', ${o.amount})">Liberar</button></div>`;
+    }
+  });
+}
+
+async function approveOrder(orderId, targetUser, amount) {
+  const res = await fetch(`${DB_URL}/users/${targetUser}/balance.json`);
+  const currentBal = (await res.json()) || 0;
+  await fetch(`${DB_URL}/users/${targetUser}/balance.json`, { method: "PUT", body: JSON.stringify(currentBal + amount) });
+  await fetch(`${DB_URL}/orders/${orderId}/status.json`, { method: "PUT", body: JSON.stringify("aprobado") });
+  alert(`¡${amount} USDT liberados a @${targetUser}!`);
+  updateBalanceUI(); loadOrders();
+}
+</script>
+</body>
+</html>
+
