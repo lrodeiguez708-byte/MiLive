@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MiLive - En Vivo y Red Social</title>
+  <script src="https://jsdelivr.net"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 0; }
     body { background-color: #0d0d12; color: #ffffff; padding-bottom: 75px; }
@@ -45,7 +46,7 @@
     .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
     .podium-box { background: #1e1e26; padding: 10px 6px; border-radius: 10px; border: 1px solid #2a2a35; }
     .podium-box.top1 { border-color: #ff0055; background: rgba(255,0,85,0.12); }
-       .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+        .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab { flex: 1; text-align: center; padding: 10px; background: #16161e; border-radius: 20px; cursor: pointer; font-weight: 600; color: #8e8e98; border: 1px solid #2a2a35; }
     .tab.active { color: #ffffff; border-color: #ff0055; background: rgba(255,0,85,0.18); }
     .live-stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; height: 320px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid #2a2a35; }
@@ -88,7 +89,7 @@
         <div>No tienes cuenta? <span onclick="mostrarAuth('register')">Registrate</span></div>
       </div>
     </div>
-    <div id="view-register" class="hidden">
+        <div id="view-register" class="hidden">
       <div class="auth-title">Crear Cuenta (+18)</div>
       <div id="reg-step-1">
         <input type="text" id="reg-nombre" placeholder="Nombre y Apellido">
@@ -142,7 +143,7 @@
         </div>
         <div class="podium" id="podium-container"></div>
       </div>
-           <div class="tabs">
+            <div class="tabs">
         <div class="tab active" id="subtab-algoritmo" onclick="filtrarFeed('algoritmo')">🧠 Para ti (Algoritmo)</div>
         <div class="tab" id="subtab-siguiendo" onclick="filtrarFeed('siguiendo')">👥 Recientes</div>
       </div>
@@ -157,7 +158,7 @@
       </div>
       <div id="posts-feed"></div>
     </div>
-    
+
     <div id="tab-live" class="hidden">
       <div class="card">
         <div class="live-stage">
@@ -194,6 +195,7 @@
             <button class="btn-sm btn-light" onclick="descartarFoto()">Descartar</button>
           </div>
         </div>
+
                 <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
           <button class="btn-sm" onclick="lanzarReaccion('❤️')">❤️ +1</button>
           <button class="btn-sm" onclick="lanzarReaccion('🔥')">🔥 +1</button>
@@ -227,6 +229,10 @@
     const FIREBASE_URL = "https://firebaseio.com";
     const ADMIN_USER = "soyeljefedemiapp";
     const ADMIN_PASS = "luis1234";
+    const EMAILJS_PUBLIC_KEY = "yKrnOgHZ6AAFbPhcou";
+    const EMAILJS_SERVICE_ID = "service_cfd4c18";
+    const EMAILJS_TEMPLATE_ID = "template_hp2q5r8";
+    if (typeof emailjs !== "undefined") emailjs.init(EMAILJS_PUBLIC_KEY);
 
     let currentUser = JSON.parse(localStorage.getItem('ml_user')) || null;
     let filtroActual = 'algoritmo';
@@ -247,7 +253,7 @@
       const res = await fetch(`${FIREBASE_URL}/${path}.json`, opts);
       return await res.json();
     }
-    async function hashClave(texto) {
+        async function hashClave(texto) {
       const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
       return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
@@ -307,8 +313,8 @@
         return alert('Completa todos los campos obligatorios.');
       }
       if (!esMayor18(regTemp.nacimiento)) return alert('Debes tener 18 años o más para registrarte.');
-      if (regTemp.user === ADMIN_USER) return alert('Ese usuario está reservado.');
-      btn.disabled = true; btn.textContent = 'Verificando datos...';
+      if (regTemp.user === ADMIN_USER) return alert('Ese usuario está reservado.') telefono: document.getElementById('reg-telefono').value.trim(),
+          btn.disabled = true; btn.textContent = 'Enviando codigo...';
       try {
         const usuarios = await fbReq('usuarios') || {};
         if (usuarios[regTemp.user]) return alert('Ese nombre de usuario ya está en uso.');
@@ -317,11 +323,16 @@
           if (usuarios[k].telefono === regTemp.telefono) return alert('Ese número de teléfono ya está registrado en otra cuenta.');
         }
         codigoGeneradoTemp = String(Math.floor(100000 + Math.random() * 900000));
-        alert(`Código de verificación enviado para ${regTemp.correo}: ${codigoGeneradoTemp}`);
+        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+          to_email: regTemp.correo,
+          to_name: regTemp.nombre,
+          codigo: codigoGeneradoTemp
+        });
+        alert("📧 Te enviamos un código de 6 dígitos a " + regTemp.correo + ". Revisa tu bandeja o Spam.");
         document.getElementById('reg-step-1').classList.add('hidden');
         document.getElementById('reg-step-2').classList.remove('hidden');
       } catch (e) {
-        alert('Error al conectar con Firebase. Revisa las reglas de la base de datos.');
+        alert('Error al enviar correo o conectar con Firebase. Revisa tu servicio en EmailJS y las reglas de Firebase.');
       } finally {
         btn.disabled = false; btn.textContent = 'Enviar Codigo al Correo';
       }
@@ -356,68 +367,7 @@
         btn.disabled = false; btn.textContent = 'Verificar y Crear Cuenta';
       }
     }
-
-    async function iniciarSesion() {
-      const btn = document.getElementById('btn-login');
-      const user = document.getElementById('login-user').value.trim().toLowerCase();
-      const pass = document.getElementById('login-pass').value.trim();
-      if (!user || !pass) return alert('Escribe tu usuario y contraseña.');
-      if (user === ADMIN_USER && pass === ADMIN_PASS) {
-        currentUser = { nombre: 'Dueño MiLive', user: ADMIN_USER, fama: 99999, is_admin: true };
-        localStorage.setItem('ml_user', JSON.stringify(currentUser));
-        return iniciarUI();
-      }
-      btn.disabled = true; btn.textContent = 'Entrando...';
-      try {
-        const u = await fbReq(`usuarios/${user}`);
-        const passHash = await hashClave(pass);
-        if (!u || u.passHash !== passHash) return alert('Usuario o contraseña incorrectos.');
-        currentUser = { nombre: u.nombre, user: u.usuario, fama: u.fama || 100, is_admin: false };
-        localStorage.setItem('ml_user', JSON.stringify(currentUser));
-        iniciarUI();
-      } catch (e) {
-        alert('Error de conexión con Firebase.');
-      } finally {
-        btn.disabled = false; btn.textContent = 'Entrar';
-      }
-   }
-              async function activarBiometria() {
-      if (!window.PublicKeyCredential) return alert('Tu navegador no soporta biometría.');
-      try {
-        const ch = new Uint8Array(32); window.crypto.getRandomValues(ch);
-        const cred = await navigator.credentials.create({
-          publicKey: {
-            challenge: ch, rp: { name: 'MiLive' },
-            user: { id: new TextEncoder().encode(currentUser.user), name: currentUser.user, displayName: currentUser.nombre },
-            pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
-            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
-            timeout: 60000
-          }
-        });
-        if (cred) { localStorage.setItem('ml_bio_user', currentUser.user); alert('👆 Huella/FaceID activado para @' + currentUser.user); }
-      } catch (e) { alert('Biometría cancelada: ' + e.message); }
-    }
-
-    async function entrarConBiometria() {
-      const saved = localStorage.getItem('ml_bio_user');
-      if (!saved) return alert('Primero inicia sesión con clave y toca el botón Huella arriba.');
-      try {
-        const ch = new Uint8Array(32); window.crypto.getRandomValues(ch);
-        await navigator.credentials.get({ publicKey: { challenge: ch, userVerification: 'required', timeout: 60000 } });
-        if (saved === ADMIN_USER) {
-          currentUser = { nombre: 'Dueño MiLive', user: ADMIN_USER, fama: 99999, is_admin: true };
-          localStorage.setItem('ml_user', JSON.stringify(currentUser));
-          return iniciarUI();
-        }
-        const u = await fbReq(`usuarios/${saved}`);
-        if (!u) return alert('Usuario biométrico no encontrado.');
-        currentUser = { nombre: u.nombre, user: u.usuario, fama: u.fama || 100, is_admin: false };
-        localStorage.setItem('ml_user', JSON.stringify(currentUser));
-        iniciarUI();
-      } catch (e) { alert('No se pudo validar tu huella/rostro.'); }
-    }
-
-    async function recuperarClave() {
+        async function recuperarClave() {
       const btn = document.getElementById('btn-recover');
       const user = document.getElementById('rec-user').value.trim().toLowerCase();
       const cedula = document.getElementById('rec-cedula').value.trim();
@@ -437,6 +387,7 @@
     function cerrarSesion() {
       apagarCamara(); currentUser = null; localStorage.removeItem('ml_user'); iniciarUI();
     }
+
     function iniciarUI() {
       if (currentUser) {
         document.getElementById('auth-container').classList.add('hidden');
@@ -455,7 +406,8 @@
         mostrarAuth('login');
       }
     }
-       async function cargarHistoriasDB() {
+
+    async function cargarHistoriasDB() {
       const data = await fbReq('stories') || {};
       const ahora = Date.now() / 1000;
       historias = [];
@@ -486,8 +438,7 @@
       await fbReq('stories', 'POST', { autor: currentUser.nombre, texto: texto.trim(), expira: (Date.now() / 1000) + 86400 });
       sumarFama(10); cargarHistoriasDB();
     }
-
-    function renderPodio() {
+        function renderPodio() {
       const top3 = [{ nombre: currentUser.nombre, fama: currentUser.fama }, { nombre: 'Valeria_Live', fama: 940 }, { nombre: 'AlexGamer', fama: 720 }].sort((a, b) => b.fama - a.fama).slice(0, 3);
       const med = ['🥇', '🥈', '🥉'];
       document.getElementById('podium-container').innerHTML = top3.map((u, idx) => `<div class="podium-box ${idx === 0 ? 'top1' : ''}"><div style="font-size:18px;">${med[idx]}</div><div style="font-size:12px; font-weight:bold; margin:4px 0;">@${escapar(u.nombre)}</div><div style="font-size:11px; color:#f0b90b; font-weight:bold;">⭐ ${u.fama}</div></div>`).join('');
@@ -518,6 +469,7 @@
       posts.reverse();
       renderPosts();
     }
+
     async function crearPost(esAnuncio) {
       const txt = document.getElementById('post-input').value.trim();
       const tag = document.getElementById('post-tag').value.trim() || 'general';
@@ -566,7 +518,7 @@
         return `<div class="card" style="${p.es_anuncio ? 'border-color:#f0b90b;' : ''}"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><strong style="color:#ff0055;">@${escapar(p.autor)}</strong><div style="display:flex; align-items:center; gap:8px;"><span style="font-size:11px; color:#8e8e98;">${tiempoInfo} · #${escapar(p.tag)}</span>${esMio ? `<button class="btn-sm btn-stop" style="padding:3px 8px;" onclick="borrarPost('${p.id}')">🗑️</button>` : ''}</div></div>${p.texto ? `<p style="margin-bottom:10px; line-height:1.4;">${escapar(p.texto)}</p>` : ''}${p.imagen ? `<img class="post-img" src="${p.imagen}">` : ''}<div style="display:flex; gap:8px; border-top:1px solid #2a2a35; padding-top:8px;"><button class="btn-sm btn-light" onclick="darLikePost('${p.id}', ${p.likes})">❤️ ${p.likes}</button></div><div style="margin-top:8px;">${coms}<div style="display:flex; gap:6px; margin-top:8px;"><input type="text" id="com-${p.id}" placeholder="Comentar..." style="margin:0; padding:7px 10px; font-size:12px;"><button class="btn-sm" onclick="comentarPost('${p.id}')">Enviar</button></div></div></div>`;
       }).join('');
     }
-       function sumarFama(puntos) {
+        function sumarFama(puntos) {
       currentUser.fama += puntos;
       localStorage.setItem('ml_user', JSON.stringify(currentUser));
       document.getElementById('user-fama').textContent = '⭐ ' + currentUser.fama + ' Fama';
@@ -698,5 +650,3 @@
   </script>
 </body>
 </html>
-
-   
