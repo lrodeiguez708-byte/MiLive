@@ -156,11 +156,6 @@ let localStream = null;
 
 window.onload = () => { if (currentUser) showApp(); };
 
-function toggleAuth(showRegister) {
-  document.getElementById("login-form").classList.toggle("hidden", showRegister);
-  document.getElementById("register-form").classList.toggle("hidden", !showRegister);
-}
-
 async function handleRegister() {
   const user = document.getElementById("reg-user").value.trim();
   const pass = document.getElementById("reg-pass").value.trim();
@@ -168,11 +163,26 @@ async function handleRegister() {
   const lastname = document.getElementById("reg-lastname").value.trim();
   const docId = document.getElementById("reg-id").value.trim();
   const country = document.getElementById("reg-country").value.trim();
+
   if (!user || !pass || !name) return alert("Completa al menos nombre, usuario y contraseña.");
+
   const userData = { user, pass, name, lastname, docId, country, balance: 20 };
-  await fetch(`${DB_URL}/users/${user}.json`, { method: "PUT", body: JSON.stringify(userData) });
+
+  try {
+    const res = await fetch(`${DB_URL}/users/${user}.json`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(userData)
+    });
+    if (!res.ok) {
+      alert("Aviso: Firebase rechazó la escritura (revisa Rules en true). Entrando en modo local.");
+    }
+  } catch (e) {
+    alert("Aviso de red: " + e.message + ". Entrando en modo local.");
+  }
+
   currentUser = userData;
-  localStorage.setItem("milive_user", JSON.stringify(currentUser));
+  try { localStorage.setItem("milive_user", JSON.stringify(currentUser)); } catch (e) {}
   showApp();
 }
 
@@ -180,15 +190,21 @@ async function handleLogin() {
   const user = document.getElementById("login-user").value.trim();
   const pass = document.getElementById("login-pass").value.trim();
   if (!user || !pass) return alert("Ingresa usuario y contraseña.");
-  const res = await fetch(`${DB_URL}/users/${user}.json`);
-  const data = await res.json();
-  if (data && data.pass === pass) {
-    currentUser = data;
-    localStorage.setItem("milive_user", JSON.stringify(currentUser));
-    showApp();
-  } else { alert("Usuario o contraseña incorrectos."); }
-}
 
+  try {
+    const res = await fetch(`${DB_URL}/users/${user}.json`);
+    const data = await res.json();
+    if (data && data.pass === pass) {
+      currentUser = data;
+      try { localStorage.setItem("milive_user", JSON.stringify(currentUser)); } catch (e) {}
+      showApp();
+      return;
+    }
+  } catch (e) {}
+
+  alert("Usuario o contraseña incorrectos, o Firebase aún no tiene permisos públicos.");
+}
+ 
 function logout() { localStorage.removeItem("milive_user"); location.reload(); }
 
 function showApp() {
