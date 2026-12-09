@@ -3,650 +3,195 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d0d12">
   <title>MiLive - En Vivo y Red Social</title>
-  <script src="https://jsdelivr.net"></script>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 0; }
-    body { background-color: #0d0d12; color: #ffffff; padding-bottom: 75px; }
-    header {
-      background-color: #0d0d12; padding: 14px 18px;
-      border-bottom: 1.5px solid #ff0055;
-      display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 100;
-    }
-    .logo { font-size: 20px; font-weight: 800; background: linear-gradient(90deg, #ff0055, #9d00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .badge-fama { background: #1e1e26; color: #ff0055; border: 1px solid #ff0055; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    body { margin: 0; background: #0d0d12; color: #fff; padding-bottom: 30px; }
+    header { background: #0d0d12; padding: 14px 18px; border-bottom: 1.5px solid #ff0055; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 2; }
+    .logo, .title { background: linear-gradient(90deg, #ff0055, #9d00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .logo { font-size: 20px; font-weight: 800; }
     .container { max-width: 520px; margin: 0 auto; padding: 16px; }
     .card { background: #16161e; border: 1px solid #2a2a35; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     .hidden { display: none !important; }
-    .auth-title { text-align: center; font-size: 24px; font-weight: 800; margin: 24px 0 20px; background: linear-gradient(90deg, #ff0055, #9d00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    input, textarea {
-      width: 100%; background: #1e1e26; border: 1px solid #2f2f3d;
-      color: #ffffff; padding: 13px 15px; border-radius: 10px;
-      margin-bottom: 14px; font-size: 15px; outline: none;
-    }
-    input::placeholder, textarea::placeholder { color: #7a7a86; }
+    .title { text-align: center; font-size: 24px; font-weight: 800; margin: 18px 0; }
+    input, textarea { width: 100%; background: #1e1e26; border: 1px solid #2f2f3d; color: #fff; padding: 13px 15px; border-radius: 10px; margin: 0 0 12px; font-size: 15px; outline: none; }
     input:focus, textarea:focus { border-color: #ff0055; }
-    button {
-      background: linear-gradient(90deg, #ff0055, #8a00ff);
-      color: #ffffff; border: none; padding: 13px 16px;
-      border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 15px;
-    }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .auth-links { text-align: center; margin-top: 18px; font-size: 14px; color: #a0a0ab; line-height: 2; }
-    .auth-links span { color: #ff0055; font-weight: bold; cursor: pointer; }
-    .btn-sm { padding: 7px 12px; font-size: 12px; }
-    .btn-light { background: #23232e; color: #ffffff; border: 1px solid #2f2f3d; }
-    .btn-stop { background: #2a2a35; color: #ffffff; }
-    .stories-bar { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
-    .story-item { text-align: center; min-width: 66px; cursor: pointer; }
-    .story-ring { width: 60px; height: 60px; border-radius: 50%; padding: 2.5px; background: linear-gradient(45deg, #ff0055, #8a00ff); margin: 0 auto 4px; }
-    .story-avatar { width: 100%; height: 100%; border-radius: 50%; background: #16161e; color: #ff0055; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; border: 2px solid #0d0d12; }
-    .story-name { font-size: 11px; color: #d1d1db; }
-    .podium { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-top: 8px; }
-    .podium-box { background: #1e1e26; padding: 10px 6px; border-radius: 10px; border: 1px solid #2a2a35; }
-    .podium-box.top1 { border-color: #ff0055; background: rgba(255,0,85,0.12); }
-        .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab { flex: 1; text-align: center; padding: 10px; background: #16161e; border-radius: 20px; cursor: pointer; font-weight: 600; color: #8e8e98; border: 1px solid #2a2a35; }
-    .tab.active { color: #ffffff; border-color: #ff0055; background: rgba(255,0,85,0.18); }
-    .live-stage { position: relative; background: #000; border-radius: 12px; overflow: hidden; height: 320px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; border: 1px solid #2a2a35; }
-    video { width: 100%; height: 100%; object-fit: cover; transition: filter 0.2s; }
-    .live-overlay { position: absolute; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; z-index: 10; }
-    .live-badge { background: #ff0055; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
-    .offline-badge { background: rgba(0,0,0,0.75); padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; }
-    .filters-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
-    .filter-pill { background: #1e1e26; color: #d1d1db; border: 1px solid #2a2a35; padding: 6px 12px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; }
-    .filter-pill.active { background: linear-gradient(90deg, #ff0055, #8a00ff); color: #fff; border-color: transparent; }
-    .floating-area { position: absolute; bottom: 50px; right: 15px; width: 60px; height: 200px; pointer-events: none; overflow: hidden; z-index: 10; }
-    .float-emoji { position: absolute; bottom: 0; font-size: 24px; animation: floatUp 2.5s ease-out forwards; }
-    @keyframes floatUp { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-190px); opacity: 0; } }
-    .post-img { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: 10px; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #16161e; border-top: 1px solid #2a2a35; display: flex; justify-content: space-around; padding: 10px 0; z-index: 100; }
-    .nav-btn { background: none; color: #8e8e98; font-size: 13px; padding: 4px 12px; }
-    .nav-btn.active { color: #ff0055; font-weight: 800; }
+    button { background: linear-gradient(90deg, #ff0055, #8a00ff); color: #fff; border: 0; padding: 12px 16px; border-radius: 25px; font-weight: 700; cursor: pointer; font-size: 14px; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .full { width: 100%; }
+    .secondary { background: #23232e; border: 1px solid #383844; }
+    .links { text-align: center; margin-top: 16px; color: #a0a0ab; font-size: 14px; line-height: 2; }
+    .links button { background: none; color: #ff4d83; padding: 0; border-radius: 0; }
+    .muted { color: #a0a0ab; font-size: 13px; }
+    .post { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
+    .badge { color: #ffcf52; font-size: 12px; }
+    #notice { min-height: 20px; margin: 0 0 12px; color: #ff9fbd; font-size: 13px; text-align: center; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="logo">MiLive</div>
-    <div id="header-info" class="hidden" style="display:flex; align-items:center; gap:6px;">
-      <span class="badge-fama" id="user-fama">⭐ 0 Fama</span>
-      <button class="btn-sm btn-light" onclick="activarBiometria()">👆 Huella</button>
-      <button class="btn-sm btn-light" onclick="cerrarSesion()">Salir</button>
-    </div>
+    <button id="logout" class="secondary hidden" type="button">Salir</button>
   </header>
+  <main class="container">
+    <section id="auth-card" class="card">
+      <h1 id="auth-title" class="title">Iniciar sesión</h1>
+      <p id="notice" role="status" aria-live="polite"></p>
+      <form id="auth-form">
+        <div id="name-wrap" class="hidden"><input id="name" autocomplete="name" maxlength="60" placeholder="Nombre y apellido"></div>
+        <div id="country-wrap" class="hidden"><input id="country" autocomplete="country-name" maxlength="60" placeholder="País"></div>
+        <input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="Correo electrónico">
+        <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Contraseña">
+        <button id="submit" class="full" type="submit">Entrar</button>
+      </form>
+      <div id="auth-links" class="links">
+        <div>¿No tienes cuenta? <button type="button" data-mode="register">Regístrate</button></div>
+        <div>¿Olvidaste tu contraseña? <button type="button" data-mode="recover">Recuperar</button></div>
+      </div>
+      <div id="back-link" class="links hidden"><button type="button" data-mode="login">Volver a iniciar sesión</button></div>
+    </section>
 
-  <div id="auth-container" class="container">
-    <div id="view-login">
-      <div class="auth-title">Iniciar Sesion</div>
-      <input type="text" id="login-user" placeholder="Usuario">
-      <input type="password" id="login-pass" placeholder="Contrasena">
-      <button id="btn-login" style="width:100%;" onclick="iniciarSesion()">Entrar</button>
-      <button class="btn-light" style="width:100%; margin-top:10px; border-color:#9d00ff;" onclick="entrarConBiometria()">👆 Entrar con Huella / FaceID</button>
-      <div class="auth-links">
-        <div>Olvidaste tus datos? <span onclick="mostrarAuth('recover')">Recuperar</span></div>
-        <div>No tienes cuenta? <span onclick="mostrarAuth('register')">Registrate</span></div>
-      </div>
-    </div>
-        <div id="view-register" class="hidden">
-      <div class="auth-title">Crear Cuenta (+18)</div>
-      <div id="reg-step-1">
-        <input type="text" id="reg-nombre" placeholder="Nombre y Apellido">
-        <input type="text" id="reg-cedula" placeholder="Cedula o ID">
-        <label style="font-size:12px; color:#8e8e98; display:block; margin-bottom:4px;">Fecha de Nacimiento (Solo mayores de 18):</label>
-        <input type="date" id="reg-nacimiento">
-        <input type="email" id="reg-correo" placeholder="Correo Electronico (Unico)">
-        <input type="tel" id="reg-telefono" placeholder="Numero de Telefono (ej. +584121234567)">
-        <input type="text" id="reg-pais" placeholder="Pais (ej. Venezuela)">
-        <input type="text" id="reg-user" placeholder="Elige un Usuario (Unico)">
-        <input type="password" id="reg-pass" placeholder="Crea una Contrasena">
-        <div style="background:#1e1e26; padding:10px; border-radius:10px; margin-bottom:14px; border:1px solid #2f2f3d;">
-          <span id="antibot-label" style="font-size:13px; color:#ff0055; font-weight:bold;">Seguridad Antibot:</span>
-          <input type="number" id="antibot-ans" placeholder="Escribe el resultado" style="margin-top:8px; margin-bottom:0;">
-        </div>
-        <button id="btn-send-code" style="width:100%;" onclick="solicitarCodigoRegistro()">Enviar Codigo al Correo</button>
-      </div>
-      <div id="reg-step-2" class="hidden">
-        <p style="text-align:center; color:#d1d1db; font-size:13px; margin-bottom:14px;">
-          Ingresa el codigo de 6 digitos enviado a tu correo para crear la cuenta:
-        </p>
-        <input type="text" id="reg-codigo-email" placeholder="000000" maxlength="6" style="text-align:center; font-size:22px; letter-spacing:5px;">
-        <button id="btn-verify-reg" style="width:100%;" onclick="confirmarRegistro()">Verificar y Crear Cuenta</button>
-        <button class="btn-light" style="width:100%; margin-top:8px;" onclick="volverPaso1()">Corregir Datos</button>
-      </div>
-      <div class="auth-links">
-        <div>Ya tienes cuenta? <span onclick="mostrarAuth('login')">Inicia Sesion</span></div>
-      </div>
-    </div>
-
-    <div id="view-recover" class="hidden">
-      <div class="auth-title">Recuperar Cuenta</div>
-      <p style="text-align:center; color:#8e8e98; font-size:13px; margin-bottom:14px;">Ingresa tu usuario y tu Cedula/ID registrado para crear una nueva clave</p>
-      <input type="text" id="rec-user" placeholder="Tu Usuario">
-      <input type="text" id="rec-cedula" placeholder="Tu Cedula o ID registrado">
-      <input type="password" id="rec-newpass" placeholder="Nueva Contrasena">
-      <button id="btn-recover" style="width:100%;" onclick="recuperarClave()">Restablecer Contrasena</button>
-      <div class="auth-links">
-        <div>Volver a <span onclick="mostrarAuth('login')">Iniciar Sesion</span></div>
-      </div>
-    </div>
-  </div>
-
-  <div id="main-view" class="container hidden">
-    <div id="tab-feed">
-      <div class="stories-bar" id="stories-list"></div>
+    <section id="app" class="hidden">
       <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <strong style="font-size:14px;">🏆 Top Fama de la Semana</strong>
-          <span style="font-size:11px; color:#ff0055; font-weight:bold;">En vivo</span>
-        </div>
-        <div class="podium" id="podium-container"></div>
-      </div>
-            <div class="tabs">
-        <div class="tab active" id="subtab-algoritmo" onclick="filtrarFeed('algoritmo')">🧠 Para ti (Algoritmo)</div>
-        <div class="tab" id="subtab-siguiendo" onclick="filtrarFeed('siguiendo')">👥 Recientes</div>
+        <h2 id="welcome" style="margin:0 0 6px"></h2>
+        <p id="admin-label" class="badge hidden">👑 Administrador</p>
+        <p id="profile-email" class="muted"></p>
       </div>
       <div class="card">
-        <textarea id="post-input" rows="2" placeholder="¿Qué estás pensando? Comparte en MiLive..."></textarea>
-        <input type="text" id="post-tag" placeholder="Tema o etiqueta (ej. música, tecnología, juegos)" style="padding:8px 12px; font-size:13px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button style="flex:1;" onclick="crearPost(false)">Publicar</button>
-          <button class="btn-light" onclick="crearPost(true)">📢 Anuncio 24h</button>
-          <button class="btn-light" onclick="cambiarVista('live')">🔴 Live</button>
-        </div>
+        <h2 style="margin:0 0 12px">Comparte en MiLive</h2>
+        <textarea id="post-text" rows="3" maxlength="1000" placeholder="¿Qué estás pensando?"></textarea>
+        <button id="publish" class="full" type="button">Publicar</button>
       </div>
-      <div id="posts-feed"></div>
-    </div>
+      <div id="posts"></div>
+    </section>
+  </main>
 
-    <div id="tab-live" class="hidden">
-      <div class="card">
-        <div class="live-stage">
-          <video id="camera-preview" autoplay muted playsinline class="hidden"></video>
-          <div id="camera-off-screen" style="text-align:center; padding:20px;">
-            <div style="font-size:40px; margin-bottom:8px;">📷</div>
-            <p style="font-weight:bold; margin-bottom:10px;">Cámara apagada</p>
-            <button onclick="encenderCamara()">🔴 Encender Cámara / Live</button>
-          </div>
-          <div class="live-overlay">
-            <span id="status-badge" class="offline-badge">● APAGADO</span>
-            <span class="badge-fama">👁️ 128 viendo</span>
-          </div>
-          <div class="floating-area" id="floating-hearts"></div>
-        </div>
-        <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
-          <button id="btn-toggle-cam" style="flex:1;" onclick="alternarCamara()">🔴 Iniciar Live</button>
-          <button class="btn-light" onclick="cambiarLente()">🔄 Lente</button>
-          <button style="background:#10b981;" onclick="tomarFotoConFiltro()">📸 Foto</button>
-        </div>
-        <div class="filters-bar">
-          <div class="filter-pill active" onclick="aplicarFiltro('none', this)">✨ Normal</div>
-          <div class="filter-pill" onclick="aplicarFiltro('sepia(45%) saturate(140%)', this)">☀️ Calidez</div>
-          <div class="filter-pill" onclick="aplicarFiltro('grayscale(100%) contrast(120%)', this)">🎬 B&N</div>
-          <div class="filter-pill" onclick="aplicarFiltro('contrast(135%) saturate(180%) hue-rotate(-15deg)', this)">🌈 Neón</div>
-          <div class="filter-pill" onclick="aplicarFiltro('brightness(110%) contrast(90%) sepia(25%)', this)">🎞️ Vintage</div>
-        </div>
-        <canvas id="photo-canvas" class="hidden"></canvas>
-        <div id="captured-photo-card" class="hidden" style="background:#1e1e26; border:1px solid #ff0055; border-radius:10px; padding:10px; margin-bottom:10px; text-align:center;">
-          <img id="captured-img" src="" style="max-height:180px; border-radius:8px; margin-bottom:8px;">
-          <input type="text" id="photo-caption" placeholder="Comentario para tu foto...">
-          <div style="display:flex; gap:8px; justify-content:center;">
-            <button class="btn-sm" onclick="publicarFotoEnMuro()">🚀 Publicar Foto</button>
-            <button class="btn-sm btn-light" onclick="descartarFoto()">Descartar</button>
-          </div>
-        </div>
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, updateProfile, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    import { getDatabase, ref, get, set, push, onValue } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
 
-                <div style="display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
-          <button class="btn-sm" onclick="lanzarReaccion('❤️')">❤️ +1</button>
-          <button class="btn-sm" onclick="lanzarReaccion('🔥')">🔥 +1</button>
-          <button class="btn-sm" style="background:#f0b90b; color:#000;" onclick="enviarPropina()">💎 +50 Fama</button>
-        </div>
-        <div id="live-chat-box" style="height:110px; overflow-y:auto; background:#1e1e26; padding:8px; border-radius:8px; font-size:13px; margin-bottom:8px; border:1px solid #2a2a35;"></div>
-        <div style="display:flex; gap:6px;">
-          <input type="text" id="live-msg" placeholder="Escribe en el chat en vivo..." style="margin:0;">
-          <button class="btn-sm" onclick="enviarChatLive()">Enviar</button>
-        </div>
-      </div>
-    </div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyCqxldUuKnaEanWmoZp-qfQOixf85gKyKM",
+      authDomain: "milive-1d50a.firebaseapp.com",
+      databaseURL: "https://milive-1d50a-default-rtdb.firebaseio.com",
+      projectId: "milive-1d50a",
+      storageBucket: "milive-1d50a.firebasestorage.app",
+      messagingSenderId: "771789005726",
+      appId: "1:771789005726:web:388b8ef29624564bcfac8f"
+    };
+    const ADMIN_UID = 'xjFcpR2SPkgCqZWuZztK73oRm2m2';
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const $ = id => document.getElementById(id);
+    let mode = 'login';
+    let stopPosts = null;
 
-    <div id="tab-admin" class="hidden">
-      <div class="card" style="border-color:#f0b90b;">
-        <h3 style="color:#f0b90b; margin-bottom:6px;">👑 Panel del Dueño (@soyeljefedemiapp)</h3>
-        <p style="font-size:12px; color:#a0a0ab; margin-bottom:10px;">Control exclusivo de usuarios registrados y fama.</p>
-        <button class="btn-sm" onclick="cargarAdminDB()">🔄 Actualizar Lista</button>
-        <div id="admin-users-list" style="margin-top:12px;"></div>
-      </div>
-    </div>
-  </div>
-
-  <nav id="bottom-bar" class="bottom-nav hidden">
-    <button class="nav-btn active" id="nav-btn-feed" onclick="cambiarVista('feed')">🏠 Inicio</button>
-    <button class="nav-btn" id="nav-btn-live" onclick="cambiarVista('live')">🔴 Cámara / Live</button>
-    <button class="nav-btn hidden" id="nav-btn-admin" style="color:#f0b90b;" onclick="cambiarVista('admin')">👑 Admin</button>
-  </nav>
-
-  <script>
-    const FIREBASE_URL = "https://firebaseio.com";
-    const ADMIN_USER = "soyeljefedemiapp";
-    const ADMIN_PASS = "luis1234";
-    const EMAILJS_PUBLIC_KEY = "yKrnOgHZ6AAFbPhcou";
-    const EMAILJS_SERVICE_ID = "service_cfd4c18";
-    const EMAILJS_TEMPLATE_ID = "template_hp2q5r8";
-    if (typeof emailjs !== "undefined") emailjs.init(EMAILJS_PUBLIC_KEY);
-
-    let currentUser = JSON.parse(localStorage.getItem('ml_user')) || null;
-    let filtroActual = 'algoritmo';
-    let streamActivo = null;
-    let camaraEncendida = false;
-    let usarCamaraFrontal = true;
-    let filtroCSSActual = 'none';
-    let fotoCapturadaDataURL = null;
-    let posts = [];
-    let historias = [];
-    let antibotAns = 0;
-    let codigoGeneradoTemp = "";
-    let regTemp = {};
-
-    async function fbReq(path, method = 'GET', data = null) {
-      const opts = { method, headers: { 'Content-Type': 'application/json' } };
-      if (data !== null) opts.body = JSON.stringify(data);
-      const res = await fetch(`${FIREBASE_URL}/${path}.json`, opts);
-      return await res.json();
+    function message(text = '') { $('notice').textContent = text; }
+    function setMode(next) {
+      mode = next;
+      const registering = mode === 'register';
+      const recovering = mode === 'recover';
+      $('auth-title').textContent = registering ? 'Crear cuenta' : recovering ? 'Recuperar contraseña' : 'Iniciar sesión';
+      $('name-wrap').classList.toggle('hidden', !registering);
+      $('country-wrap').classList.toggle('hidden', !registering);
+      $('password').classList.toggle('hidden', recovering);
+      $('password').required = !recovering;
+      $('password').autocomplete = registering ? 'new-password' : 'current-password';
+      $('submit').textContent = registering ? 'Crear cuenta' : recovering ? 'Enviar enlace de recuperación' : 'Entrar';
+      $('auth-links').classList.toggle('hidden', recovering);
+      $('back-link').classList.toggle('hidden', !recovering);
+      message('');
     }
-        async function hashClave(texto) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
+    document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
 
-    function esMayor18(fechaStr) {
-      if (!fechaStr) return false;
-      const nac = new Date(fechaStr + 'T00:00:00');
-      const hoy = new Date();
-      let edad = hoy.getFullYear() - nac.getFullYear();
-      const m = hoy.getMonth() - nac.getMonth();
-      if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
-      return edad >= 18;
-    }
-
-    function escapar(str) {
-      const div = document.createElement('div');
-      div.textContent = str || '';
-      return div.innerHTML;
-    }
-
-    function generarAntibot() {
-      const a = Math.floor(Math.random() * 9) + 1;
-      const b = Math.floor(Math.random() * 9) + 1;
-      antibotAns = a + b;
-      const el = document.getElementById('antibot-label');
-      if (el) el.textContent = `Seguridad Antibot: ¿Cuánto es ${a} + ${b}?`;
-    }
-
-    function mostrarAuth(vista) {
-      document.getElementById('view-login').classList.toggle('hidden', vista !== 'login');
-      document.getElementById('view-register').classList.toggle('hidden', vista !== 'register');
-      document.getElementById('view-recover').classList.toggle('hidden', vista !== 'recover');
-      if (vista === 'register') { volverPaso1(); generarAntibot(); }
-    }
-
-    function volverPaso1() {
-      document.getElementById('reg-step-1').classList.remove('hidden');
-      document.getElementById('reg-step-2').classList.add('hidden');
-    }
-
-    async function solicitarCodigoRegistro() {
-      const btn = document.getElementById('btn-send-code');
-      const ans = parseInt(document.getElementById('antibot-ans').value);
-      if (ans !== antibotAns) { generarAntibot(); return alert('Respuesta antibot incorrecta.'); }
-
-      regTemp = {
-        nombre: document.getElementById('reg-nombre').value.trim(),
-        cedula: document.getElementById('reg-cedula').value.trim(),
-        nacimiento: document.getElementById('reg-nacimiento').value,
-        correo: document.getElementById('reg-correo').value.trim().toLowerCase(),
-        telefono: document.getElementById('reg-telefono').value.trim(),
-        pais: document.getElementById('reg-pais').value.trim(),
-        user: document.getElementById('reg-user').value.trim().toLowerCase(),
-        pass: document.getElementById('reg-pass').value.trim()
-      };
-      if (!regTemp.nombre || !regTemp.cedula || !regTemp.nacimiento || !regTemp.correo || !regTemp.telefono || !regTemp.user || !regTemp.pass) {
-        return alert('Completa todos los campos obligatorios.');
-      }
-      if (!esMayor18(regTemp.nacimiento)) return alert('Debes tener 18 años o más para registrarte.');
-      if (regTemp.user === ADMIN_USER) return alert('Ese usuario está reservado.') telefono: document.getElementById('reg-telefono').value.trim(),
-          btn.disabled = true; btn.textContent = 'Enviando codigo...';
+    $('auth-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = $('submit');
+      button.disabled = true;
+      message('');
+      const email = $('email').value.trim().toLowerCase();
+      const password = $('password').value;
       try {
-        const usuarios = await fbReq('usuarios') || {};
-        if (usuarios[regTemp.user]) return alert('Ese nombre de usuario ya está en uso.');
-        for (const k in usuarios) {
-          if (usuarios[k].correo === regTemp.correo) return alert('Ese correo ya está registrado en otra cuenta.');
-          if (usuarios[k].telefono === regTemp.telefono) return alert('Ese número de teléfono ya está registrado en otra cuenta.');
-        }
-        codigoGeneradoTemp = String(Math.floor(100000 + Math.random() * 900000));
-        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-          to_email: regTemp.correo,
-          to_name: regTemp.nombre,
-          codigo: codigoGeneradoTemp
-        });
-        alert("📧 Te enviamos un código de 6 dígitos a " + regTemp.correo + ". Revisa tu bandeja o Spam.");
-        document.getElementById('reg-step-1').classList.add('hidden');
-        document.getElementById('reg-step-2').classList.remove('hidden');
-      } catch (e) {
-        alert('Error al enviar correo o conectar con Firebase. Revisa tu servicio en EmailJS y las reglas de Firebase.');
-      } finally {
-        btn.disabled = false; btn.textContent = 'Enviar Codigo al Correo';
-      }
-    }
-
-    async function confirmarRegistro() {
-      const btn = document.getElementById('btn-verify-reg');
-      const codigo = document.getElementById('reg-codigo-email').value.trim();
-      if (!codigo || codigo !== codigoGeneradoTemp) return alert('Código incorrecto.');
-      btn.disabled = true; btn.textContent = 'Creando cuenta...';
-      try {
-        const usuarios = await fbReq('usuarios') || {};
-        if (usuarios[regTemp.user]) return alert('Ese usuario ya existe.');
-        const passHash = await hashClave(regTemp.pass);
-        await fbReq(`usuarios/${regTemp.user}`, 'PUT', {
-          usuario: regTemp.user,
-          nombre: regTemp.nombre,
-          cedula: regTemp.cedula,
-          nacimiento: regTemp.nacimiento,
-          correo: regTemp.correo,
-          telefono: regTemp.telefono,
-          pais: regTemp.pais,
-          passHash: passHash,
-          fama: 100
-        });
-        codigoGeneradoTemp = "";
-        alert('✅ Cuenta creada y verificada (+18). Inicia sesión.');
-        mostrarAuth('login');
-      } catch (e) {
-        alert('Error al guardar la cuenta en Firebase.');
-      } finally {
-        btn.disabled = false; btn.textContent = 'Verificar y Crear Cuenta';
-      }
-    }
-        async function recuperarClave() {
-      const btn = document.getElementById('btn-recover');
-      const user = document.getElementById('rec-user').value.trim().toLowerCase();
-      const cedula = document.getElementById('rec-cedula').value.trim();
-      const newpass = document.getElementById('rec-newpass').value.trim();
-      if (!user || !cedula || !newpass) return alert('Completa todos los datos.');
-      btn.disabled = true; btn.textContent = 'Actualizando...';
-      try {
-        const u = await fbReq(`usuarios/${user}`);
-        if (!u || u.cedula !== cedula) return alert('Usuario o Cédula/ID no coinciden.');
-        const passHash = await hashClave(newpass);
-        await fbReq(`usuarios/${user}/passHash`, 'PUT', passHash);
-        alert('🔐 Contraseña actualizada en Firebase.');
-        mostrarAuth('login');
-      } finally { btn.disabled = false; btn.textContent = 'Restablecer Contrasena'; }
-    }
-
-    function cerrarSesion() {
-      apagarCamara(); currentUser = null; localStorage.removeItem('ml_user'); iniciarUI();
-    }
-
-    function iniciarUI() {
-      if (currentUser) {
-        document.getElementById('auth-container').classList.add('hidden');
-        document.getElementById('main-view').classList.remove('hidden');
-        document.getElementById('header-info').classList.remove('hidden');
-        document.getElementById('bottom-bar').classList.remove('hidden');
-        document.getElementById('user-fama').textContent = '⭐ ' + currentUser.fama + ' Fama';
-        const btnAdm = document.getElementById('nav-btn-admin');
-        if (btnAdm) btnAdm.classList.toggle('hidden', !currentUser.is_admin);
-        renderPodio(); cargarPostsDB();
-      } else {
-        document.getElementById('auth-container').classList.remove('hidden');
-        document.getElementById('main-view').classList.add('hidden');
-        document.getElementById('header-info').classList.add('hidden');
-        document.getElementById('bottom-bar').classList.add('hidden');
-        mostrarAuth('login');
-      }
-    }
-
-    async function cargarHistoriasDB() {
-      const data = await fbReq('stories') || {};
-      const ahora = Date.now() / 1000;
-      historias = [];
-      for (const id in data) {
-        if (data[id].expira <= ahora) {
-          fbReq(`stories/${id}`, 'DELETE');
+        if (mode === 'recover') {
+          await sendPasswordResetEmail(auth, email);
+          message('Enviamos un enlace de recuperación a tu correo.');
+        } else if (mode === 'register') {
+          const name = $('name').value.trim();
+          const country = $('country').value.trim();
+          if (!name) throw new Error('Escribe tu nombre.');
+          const credential = await createUserWithEmailAndPassword(auth, email, password);
+          await updateProfile(credential.user, { displayName: name });
+          await set(ref(db, `users/${credential.user.uid}`), {
+            Name: name, Email: email, Country: country, Diamonds: 0, Usdt: 0, Vip: false, createdAt: Date.now()
+          });
         } else {
-          historias.push({ id, ...data[id] });
+          await signInWithEmailAndPassword(auth, email, password);
         }
-      }
-      historias.reverse();
-      renderHistorias();
-    }
+      } catch (error) {
+        const messages = {
+          'auth/email-already-in-use': 'Ese correo ya tiene una cuenta.',
+          'auth/invalid-email': 'El correo no tiene un formato válido.',
+          'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+          'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+          'auth/too-many-requests': 'Demasiados intentos. Espera un momento y vuelve a probar.',
+          'auth/network-request-failed': 'No se pudo conectar. Comprueba tu conexión.'
+        };
+        message(messages[error.code] || error.message || 'No se pudo completar la operación. Revisa Authentication y las reglas de Firebase.');
+      } finally { button.disabled = false; }
+    });
 
-    function renderHistorias() {
-      const cont = document.getElementById('stories-list');
-      let html = `<div class="story-item" onclick="subirHistoriaRapida()"><div class="story-ring"><div class="story-avatar">+</div></div><div class="story-name">Subir 24h</div></div>`;
-      historias.forEach(h => {
-        const hrs = Math.max(1, Math.ceil((h.expira - Date.now() / 1000) / 3600));
-        html += `<div class="story-item" onclick="alert('Historia de @${escapar(h.autor)} (${hrs}h): ${escapar(h.texto)}')"><div class="story-ring"><div class="story-avatar">${escapar(h.autor.charAt(0).toUpperCase())}</div></div><div class="story-name">@${escapar(h.autor)} (${hrs}h)</div></div>`;
-      });
-      cont.innerHTML = html;
-    }
-
-    async function subirHistoriaRapida() {
-      const texto = prompt('Escribe tu historia (durará 24 horas):');
-      if (!texto || !texto.trim()) return;
-      await fbReq('stories', 'POST', { autor: currentUser.nombre, texto: texto.trim(), expira: (Date.now() / 1000) + 86400 });
-      sumarFama(10); cargarHistoriasDB();
-    }
-        function renderPodio() {
-      const top3 = [{ nombre: currentUser.nombre, fama: currentUser.fama }, { nombre: 'Valeria_Live', fama: 940 }, { nombre: 'AlexGamer', fama: 720 }].sort((a, b) => b.fama - a.fama).slice(0, 3);
-      const med = ['🥇', '🥈', '🥉'];
-      document.getElementById('podium-container').innerHTML = top3.map((u, idx) => `<div class="podium-box ${idx === 0 ? 'top1' : ''}"><div style="font-size:18px;">${med[idx]}</div><div style="font-size:12px; font-weight:bold; margin:4px 0;">@${escapar(u.nombre)}</div><div style="font-size:11px; color:#f0b90b; font-weight:bold;">⭐ ${u.fama}</div></div>`).join('');
-    }
-
-    function filtrarFeed(tipo) {
-      filtroActual = tipo;
-      document.getElementById('subtab-algoritmo').classList.toggle('active', tipo === 'algoritmo');
-      document.getElementById('subtab-siguiendo').classList.toggle('active', tipo === 'siguiendo');
-      renderPosts();
-    }
-
-    async function cargarPostsDB() {
-      cargarHistoriasDB();
-      const data = await fbReq('posts') || {};
-      const ahora = Date.now() / 1000;
-      posts = [];
-      for (const id in data) {
-        const p = data[id];
-        if (p.es_anuncio === 1 && p.expira <= ahora) {
-          fbReq(`posts/${id}`, 'DELETE');
-          continue;
-        }
-        const comsObj = p.comentarios || {};
-        const comsArr = Object.keys(comsObj).map(cid => ({ id: cid, ...comsObj[cid] }));
-        posts.push({ id, autor: p.autor, texto: p.texto, tag: p.tag, imagen: p.imagen || null, likes: p.likes || 1, es_anuncio: p.es_anuncio || 0, expira: p.expira || 0, comentarios: comsArr });
-      }
-      posts.reverse();
-      renderPosts();
-    }
-
-    async function crearPost(esAnuncio) {
-      const txt = document.getElementById('post-input').value.trim();
-      const tag = document.getElementById('post-tag').value.trim() || 'general';
-      if (!txt) return;
-      const expira = esAnuncio ? (Date.now() / 1000) + 86400 : 0;
-      await fbReq('posts', 'POST', { autor: currentUser.nombre, texto: txt, tag, imagen: null, likes: 1, es_anuncio: esAnuncio ? 1 : 0, expira });
-      document.getElementById('post-input').value = ''; document.getElementById('post-tag').value = '';
-      sumarFama(esAnuncio ? 25 : 10); cargarPostsDB();
-    }
-
-    async function borrarPost(id) {
-      if (!confirm('¿Borrar publicación?')) return;
-      await fbReq(`posts/${id}`, 'DELETE');
-      cargarPostsDB();
-    }
-
-    async function borrarComentario(postId, comId) {
-      if (!confirm('¿Borrar este comentario?')) return;
-      await fbReq(`posts/${postId}/comentarios/${comId}`, 'DELETE');
-      cargarPostsDB();
-    }
-
-    async function darLikePost(id, likesActuales) {
-      await fbReq(`posts/${id}/likes`, 'PUT', (likesActuales || 0) + 1);
-      sumarFama(2); cargarPostsDB();
-    }
-
-    async function comentarPost(id) {
-      const inp = document.getElementById('com-' + id); const txt = inp.value.trim();
-      if (!txt) return;
-      await fbReq(`posts/${id}/comentarios`, 'POST', { autor: currentUser.nombre, texto: txt });
-      inp.value = ''; sumarFama(5); cargarPostsDB();
-    }
-
-    function renderPosts() {
-      const cont = document.getElementById('posts-feed'); let lista = [...posts];
-      if (filtroActual === 'algoritmo') lista.sort((a, b) => (b.es_anuncio * 50 + b.likes * 2 + b.comentarios.length * 5) - (a.es_anuncio * 50 + a.likes * 2 + a.comentarios.length * 5));
-      if (lista.length === 0) { cont.innerHTML = '<div class="card" style="text-align:center; color:#8e8e98;">No hay publicaciones todavía.</div>'; return; }
-      cont.innerHTML = lista.map(p => {
-        const esMio = p.autor === currentUser.nombre || currentUser.is_admin;
-        const tiempoInfo = p.es_anuncio ? `⏳ ${Math.max(1, Math.ceil((p.expira - Date.now() / 1000) / 3600))}h` : `📌 Permanente`;
-        const coms = p.comentarios.map(c => {
-          const puedeBorrarCom = c.autor === currentUser.nombre || currentUser.is_admin;
-          return `<div style="background:#1e1e26; padding:6px 10px; border-radius:8px; margin-top:5px; font-size:12px; display:flex; justify-content:space-between; align-items:center;"><span><strong style="color:#ff0055;">@${escapar(c.autor)}:</strong> ${escapar(c.texto)}</span>${puedeBorrarCom ? `<span style="color:#8e8e98; cursor:pointer; font-weight:bold; padding-left:8px;" onclick="borrarComentario('${p.id}', '${c.id}')">✕</span>` : ''}</div>`;
-        }).join('');
-        return `<div class="card" style="${p.es_anuncio ? 'border-color:#f0b90b;' : ''}"><div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;"><strong style="color:#ff0055;">@${escapar(p.autor)}</strong><div style="display:flex; align-items:center; gap:8px;"><span style="font-size:11px; color:#8e8e98;">${tiempoInfo} · #${escapar(p.tag)}</span>${esMio ? `<button class="btn-sm btn-stop" style="padding:3px 8px;" onclick="borrarPost('${p.id}')">🗑️</button>` : ''}</div></div>${p.texto ? `<p style="margin-bottom:10px; line-height:1.4;">${escapar(p.texto)}</p>` : ''}${p.imagen ? `<img class="post-img" src="${p.imagen}">` : ''}<div style="display:flex; gap:8px; border-top:1px solid #2a2a35; padding-top:8px;"><button class="btn-sm btn-light" onclick="darLikePost('${p.id}', ${p.likes})">❤️ ${p.likes}</button></div><div style="margin-top:8px;">${coms}<div style="display:flex; gap:6px; margin-top:8px;"><input type="text" id="com-${p.id}" placeholder="Comentar..." style="margin:0; padding:7px 10px; font-size:12px;"><button class="btn-sm" onclick="comentarPost('${p.id}')">Enviar</button></div></div></div>`;
-      }).join('');
-    }
-        function sumarFama(puntos) {
-      currentUser.fama += puntos;
-      localStorage.setItem('ml_user', JSON.stringify(currentUser));
-      document.getElementById('user-fama').textContent = '⭐ ' + currentUser.fama + ' Fama';
-      renderPodio();
-      if (!currentUser.is_admin) fbReq(`usuarios/${currentUser.user}/fama`, 'PUT', currentUser.fama);
-    }
-
-    function cambiarVista(vista) {
-      document.getElementById('tab-feed').classList.toggle('hidden', vista !== 'feed');
-      document.getElementById('tab-live').classList.toggle('hidden', vista !== 'live');
-      const tabAdm = document.getElementById('tab-admin');
-      if (tabAdm) tabAdm.classList.toggle('hidden', vista !== 'admin');
-      document.getElementById('nav-btn-feed').classList.toggle('active', vista === 'feed');
-      document.getElementById('nav-btn-live').classList.toggle('active', vista === 'live');
-      const btnAdm = document.getElementById('nav-btn-admin');
-      if (btnAdm) btnAdm.classList.toggle('active', vista === 'admin');
-      if (vista === 'live') { if (!camaraEncendida) encenderCamara(); } else { apagarCamara(); }
-      if (vista === 'admin') cargarAdminDB();
-    }
-
-    function alternarCamara() { camaraEncendida ? apagarCamara() : encenderCamara(); }
-
-    async function encenderCamara() {
-      const video = document.getElementById('camera-preview');
-      const off = document.getElementById('camera-off-screen');
-      const badge = document.getElementById('status-badge');
-      const btn = document.getElementById('btn-toggle-cam');
-      if (streamActivo) { streamActivo.getTracks().forEach(t => t.stop()); streamActivo = null; }
+    $('logout').addEventListener('click', () => signOut(auth));
+    $('publish').addEventListener('click', async () => {
+      const user = auth.currentUser;
+      const text = $('post-text').value.trim();
+      if (!user || !text) return;
+      $('publish').disabled = true;
       try {
-        streamActivo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: usarCamaraFrontal ? 'user' : 'environment' }, audio: false });
-        video.srcObject = streamActivo; video.style.filter = filtroCSSActual; await video.play();
-        camaraEncendida = true; video.classList.remove('hidden'); off.classList.add('hidden');
-        badge.className = 'live-badge'; badge.textContent = '● EN VIVO';
-        btn.className = 'btn-stop'; btn.style.flex = '1'; btn.textContent = '⏹️ Apagar Live';
-      } catch (e) { camaraEncendida = false; alert('Permite el acceso a la cámara.'); }
+        const profile = (await get(ref(db, `users/${user.uid}`))).val() || {};
+        await push(ref(db, 'posts'), { uid: user.uid, autor: profile.Name || user.displayName || user.email, texto: text, createdAt: Date.now() });
+        $('post-text').value = '';
+        message('Publicación compartida.');
+      } catch (error) { message('No se pudo publicar. Verifica las reglas de Realtime Database.'); }
+      finally { $('publish').disabled = false; }
+    });
+
+    function showPosts(snapshot) {
+      const container = $('posts');
+      container.replaceChildren();
+      const entries = [];
+      snapshot.forEach(child => entries.push({ key: child.key, ...child.val() }));
+      entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      if (!entries.length) { container.innerHTML = '<div class="card muted">Todavía no hay publicaciones.</div>'; return; }
+      entries.slice(0, 100).forEach(post => {
+        const card = document.createElement('article'); card.className = 'card';
+        const author = document.createElement('strong'); author.textContent = post.autor || 'MiLive';
+        const time = document.createElement('p'); time.className = 'muted';
+        time.textContent = post.createdAt ? new Date(post.createdAt).toLocaleString() : '';
+        const body = document.createElement('p'); body.className = 'post'; body.textContent = post.texto || '';
+        card.append(author, time, body); container.append(card);
+      });
     }
 
-    function apagarCamara() {
-      const video = document.getElementById('camera-preview');
-      const off = document.getElementById('camera-off-screen');
-      const badge = document.getElementById('status-badge');
-      const btn = document.getElementById('btn-toggle-cam');
-      if (streamActivo) { streamActivo.getTracks().forEach(t => t.stop()); streamActivo = null; }
-      video.srcObject = null; camaraEncendida = false;
-      video.classList.add('hidden'); off.classList.remove('hidden');
-      badge.className = 'offline-badge'; badge.textContent = '● APAGADO';
-      btn.className = ''; btn.style.flex = '1'; btn.textContent = '🔴 Iniciar Live';
-    }
-
-    function cambiarLente() { usarCamaraFrontal = !usarCamaraFrontal; if (camaraEncendida) encenderCamara(); }
-
-    function aplicarFiltro(filtroCSS, el) {
-      filtroCSSActual = filtroCSS;
-      document.getElementById('camera-preview').style.filter = filtroCSS;
-      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-      if (el) el.classList.add('active');
-    }
-
-    function tomarFotoConFiltro() {
-      const video = document.getElementById('camera-preview');
-      if (!camaraEncendida || video.videoWidth === 0) return alert('Enciende la cámara primero.');
-      const canvas = document.getElementById('photo-canvas');
-      canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d'); ctx.filter = filtroCSSActual;
-      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-      fotoCapturadaDataURL = canvas.toDataURL('image/jpeg', 0.85);
-      document.getElementById('captured-img').src = fotoCapturadaDataURL;
-      document.getElementById('captured-photo-card').classList.remove('hidden');
-    }
-
-    function descartarFoto() {
-      fotoCapturadaDataURL = null;
-      document.getElementById('captured-photo-card').classList.add('hidden');
-      document.getElementById('photo-caption').value = '';
-    }
-
-    async function publicarFotoEnMuro() {
-      if (!fotoCapturadaDataURL) return;
-      const txt = document.getElementById('photo-caption').value.trim() || '📸 Foto desde MiLive';
-      await fbReq('posts', 'POST', { autor: currentUser.nombre, texto: txt, tag: 'foto', imagen: fotoCapturadaDataURL, likes: 1, es_anuncio: 0, expira: 0 });
-      sumarFama(15); descartarFoto(); cargarPostsDB(); cambiarVista('feed');
-    }
-
-    function lanzarReaccion(emoji) {
-      const area = document.getElementById('floating-hearts');
-      const el = document.createElement('div'); el.className = 'float-emoji'; el.textContent = emoji;
-      el.style.left = Math.floor(Math.random() * 35) + 'px'; area.appendChild(el);
-      setTimeout(() => el.remove(), 2500);
-    }
-
-    function enviarPropina() { sumarFama(50); lanzarReaccion('💎'); agregarMensajeChat(currentUser.nombre, '💎 ¡Envió +50 de Fama!'); }
-
-    function enviarChatLive() {
-      const inp = document.getElementById('live-msg'); const txt = inp.value.trim();
-      if (!txt) return; agregarMensajeChat(currentUser.nombre, txt); inp.value = '';
-    }
-
-    function agregarMensajeChat(autor, texto) {
-      const box = document.getElementById('live-chat-box');
-      const d = document.createElement('div'); d.style.marginBottom = '4px';
-      d.innerHTML = `<strong style="color:#ff0055;">@${escapar(autor)}:</strong> ${escapar(texto)}`;
-      box.appendChild(d); box.scrollTop = box.scrollHeight;
-    }
-
-    async function cargarAdminDB() {
-      if (!currentUser || !currentUser.is_admin) return;
-      const data = await fbReq('usuarios') || {};
-      const box = document.getElementById('admin-users-list');
-      const keys = Object.keys(data);
-      if (keys.length === 0) { box.innerHTML = '<p style="color:#a0a0ab; font-size:13px;">Aún no hay usuarios registrados en Firebase.</p>'; return; }
-      box.innerHTML = keys.map(k => {
-        const u = data[k];
-        return `<div style="background:#1e1e26; padding:10px; border-radius:10px; margin-bottom:8px; border:1px solid #2f2f3d; font-size:12px;"><strong>@${escapar(u.usuario)}</strong> (${escapar(u.nombre)})<br><span style="color:#a0a0ab;">📧 ${escapar(u.correo)} | 📱 ${escapar(u.telefono)} | 🎂 ${escapar(u.nacimiento)}</span><div style="margin-top:6px; display:flex; gap:6px; align-items:center;"><span style="color:#f0b90b; font-weight:bold;">⭐ ${u.fama || 0}</span><button class="btn-sm" onclick="adminDarFama('${escapar(u.usuario)}', ${(u.fama || 0) + 500})">+500 Fama</button><button class="btn-sm btn-stop" onclick="adminBorrarUser('${escapar(u.usuario)}')">Borrar</button></div></div>`;
-      }).join('');
-    }
-
-    async function adminDarFama(targetUser, nuevaFama) {
-      await fbReq(`usuarios/${targetUser}/fama`, 'PUT', nuevaFama);
-      cargarAdminDB();
-    }
-
-    async function adminBorrarUser(targetUser) {
-      if (!confirm('¿Eliminar usuario @' + targetUser + '?')) return;
-      await fbReq(`usuarios/${targetUser}`, 'DELETE');
-      cargarAdminDB();
-    }
-
-    iniciarUI();
+    onAuthStateChanged(auth, async user => {
+      $('auth-card').classList.toggle('hidden', !!user);
+      $('app').classList.toggle('hidden', !user);
+      $('logout').classList.toggle('hidden', !user);
+      if (stopPosts) { stopPosts(); stopPosts = null; }
+      if (!user) return;
+      try {
+        const profileSnapshot = await get(ref(db, `users/${user.uid}`));
+        const profile = profileSnapshot.val() || {};
+        $('welcome').textContent = `Hola, ${profile.Name || user.displayName || 'MiLive'}`;
+        $('profile-email').textContent = user.email || '';
+        $('admin-label').classList.toggle('hidden', user.uid !== ADMIN_UID);
+        stopPosts = onValue(ref(db, 'posts'), showPosts, () => message('No se pueden cargar las publicaciones; revisa las reglas de la base de datos.'));
+      } catch (error) {
+        message('Sesión iniciada, pero no se pudo leer el perfil. Verifica las reglas de /users/$uid.');
+      }
+    });
   </script>
 </body>
 </html>
