@@ -1,43 +1,52 @@
 # MiLive: transmisiones en vivo reales con LiveKit
 
-## 1. Crear LiveKit Cloud
-1. Abre LiveKit Cloud y crea un proyecto.
-2. Copia el WebSocket URL del proyecto, la API Key y el API Secret.
-3. No publiques el API Secret en GitHub ni dentro de `live.html`.
+## Configuración ya aplicada
 
-## 2. Activar Firebase Functions
+El servidor de MiLive ya está configurado con esta URL WebSocket pública:
+
+```text
+wss://milive-tpxli2tt.livekit.cloud
+```
+
+El código no debe contener la API Secret. Esa clave solo se configura en Firebase.
+
+## 1. Configurar las claves privadas
+
 Desde la raíz del proyecto:
 
 ```bash
-npm install -g firebase-tools
 firebase login
 firebase use milive-1d50a
-firebase functions:secrets:set LIVEKIT_URL
 firebase functions:secrets:set LIVEKIT_API_KEY
 firebase functions:secrets:set LIVEKIT_API_SECRET
 npm --prefix functions install
 firebase deploy --only functions,hosting
 ```
 
-Pega cada secreto en el terminal. Para `LIVEKIT_URL` usa el valor `wss://...` mostrado por LiveKit Cloud.
+Pega cada clave en el terminal cuando Firebase la solicite.
 
-## 3. Conectar Firebase Hosting
-GitHub Pages puede alojar `live.html`, pero `/api/livekit-token` solo existe en Firebase Hosting después del despliegue. Publicar esta página en GitHub sin desplegar Firebase hará que el botón muestre un error de conexión.
+- **LIVEKIT_API_KEY**: la API Key pública del proyecto LiveKit.
+- **LIVEKIT_API_SECRET**: el secreto privado del proyecto. Rótalo si alguna vez se compartió.
 
-## 4. Abrir y probar
+## 2. Conectar Firebase Hosting
+
+La página `live.html` solicita el token a `/api/livekit-token`. Esta ruta se crea mediante `firebase.json` al desplegar Firebase Functions.
+
+GitHub Pages puede alojar la interfaz, pero `/api/livekit-token` solo existe después del despliegue en Firebase.
+
+## 3. Abrir y probar
+
 1. Abre la versión desplegada en Firebase Hosting o `/live.html`.
 2. Inicia sesión con una cuenta de MiLive.
-3. Pon un nombre de sala y tu nombre.
+3. Escribe un nombre de sala y tu nombre.
 4. Pulsa **Crear / iniciar Live**.
 5. Permite cámara y micrófono.
-6. Abre otra ventana o móvil con la misma sala para probar espectador/anfitrión.
+6. Abre otro teléfono o ventana con la misma sala para probar la recepción.
 
-## 5. Seguridad
+## Seguridad
+
 - El token se genera exclusivamente en Firebase Functions.
-- La cuenta debe iniciar sesión en Firebase.
-- El API Secret permanece fuera del navegador.
+- El navegador debe iniciar sesión con Firebase.
+- El API Secret permanece fuera del navegador y del repositorio.
 - El UID se usa como identidad del participante.
-- Añade moderación y límites de sala antes de abrirlo al público.
-
-## 6. Monetización posterior
-Este módulo transmite video real, pero todavía no cobra ni entrega diamantes automáticamente. La monetización requiere confirmar proveedores de pago, webhooks, impuestos y reglas antifraude, además de Cloud Functions protegidas.
+- Antes de abrir el servicio al público conviene añadir límites y moderación de salas.
