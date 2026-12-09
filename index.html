@@ -3,195 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0d0d12">
-  <title>MiLive - En Vivo y Red Social</title>
+  <meta name="theme-color" content="#090914">
+  <title>MiLive — Centro de control</title>
   <style>
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
-    body { margin: 0; background: #0d0d12; color: #fff; padding-bottom: 30px; }
-    header { background: #0d0d12; padding: 14px 18px; border-bottom: 1.5px solid #ff0055; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 2; }
-    .logo, .title { background: linear-gradient(90deg, #ff0055, #9d00ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .logo { font-size: 20px; font-weight: 800; }
-    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
-    .card { background: #16161e; border: 1px solid #2a2a35; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .hidden { display: none !important; }
-    .title { text-align: center; font-size: 24px; font-weight: 800; margin: 18px 0; }
-    input, textarea { width: 100%; background: #1e1e26; border: 1px solid #2f2f3d; color: #fff; padding: 13px 15px; border-radius: 10px; margin: 0 0 12px; font-size: 15px; outline: none; }
-    input:focus, textarea:focus { border-color: #ff0055; }
-    button { background: linear-gradient(90deg, #ff0055, #8a00ff); color: #fff; border: 0; padding: 12px 16px; border-radius: 25px; font-weight: 700; cursor: pointer; font-size: 14px; }
-    button:disabled { opacity: .6; cursor: wait; }
-    .full { width: 100%; }
-    .secondary { background: #23232e; border: 1px solid #383844; }
-    .links { text-align: center; margin-top: 16px; color: #a0a0ab; font-size: 14px; line-height: 2; }
-    .links button { background: none; color: #ff4d83; padding: 0; border-radius: 0; }
-    .muted { color: #a0a0ab; font-size: 13px; }
-    .post { white-space: pre-wrap; overflow-wrap: anywhere; margin: 8px 0; }
-    .badge { color: #ffcf52; font-size: 12px; }
-    #notice { min-height: 20px; margin: 0 0 12px; color: #ff9fbd; font-size: 13px; text-align: center; }
+    :root { --bg:#090914; --panel:#12121f; --line:#2b2b40; --pink:#ff3b82; --violet:#8f3cff; --cyan:#4deeea; --gold:#ffc95b; --muted:#a7a7ba; }
+    * { box-sizing:border-box; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif }
+    body { margin:0; min-height:100vh; background:radial-gradient(circle at 85% 5%,rgba(143,60,255,.14),transparent 23%),radial-gradient(circle at 10% 90%,rgba(255,59,130,.10),transparent 28%),var(--bg); color:#fff }
+    button,input,textarea { font:inherit } button { cursor:pointer }.hidden { display:none!important }
+    header { height:68px; position:sticky; top:0; z-index:30; display:flex; align-items:center; justify-content:space-between; padding:0 22px; border-bottom:1px solid rgba(255,59,130,.35); background:rgba(9,9,20,.88); backdrop-filter:blur(18px) }
+    .brand { display:flex; align-items:center; gap:10px; font-size:20px; font-weight:900 }.brand-mark { width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--violet));box-shadow:0 0 24px rgba(255,59,130,.35) }
+    .header-actions { display:flex; align-items:center; gap:8px }.icon-btn { width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:#171726;color:#fff;font-size:19px }
+    .container { max-width:1180px;margin:auto;padding:20px }.card { background:linear-gradient(145deg,rgba(25,25,40,.96),rgba(18,18,31,.96)); border:1px solid var(--line); border-radius:18px; padding:18px; margin-bottom:14px; box-shadow:0 12px 36px rgba(0,0,0,.18) }
+    input,textarea { width:100%; background:#1d1d2b;border:1px solid #333348;color:#fff;padding:12px 14px;border-radius:11px;margin:0 0 12px;outline:none }input:focus,textarea:focus { border-color:var(--pink) }
+    .btn { border:0;border-radius:12px;padding:11px 14px;color:#fff;font-weight:800;background:linear-gradient(90deg,var(--pink),var(--violet)) }.btn.secondary { background:#272737;border:1px solid #3a3a50 }.btn.danger { background:#71152d;border:1px solid #c33d62 }.btn.good { background:#176947;border:1px solid #2ea774 }.btn.full { width:100% }
+    .auth-wrap { max-width:460px;margin:54px auto }.title { text-align:center;font-size:28px;font-weight:900;margin:5px 0 20px }.muted { color:var(--muted);font-size:13px }#notice {min-height:20px;text-align:center;color:#ff9cbc}.links{text-align:center;margin-top:14px;color:var(--muted)}.links button{border:0;background:none;color:#ff89ad}
+    .profile-bar { display:flex;justify-content:space-between;align-items:center;gap:12px }.profile-info{display:flex;align-items:center;gap:12px}.avatar{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--pink),var(--violet));font-weight:900}.profile-actions{display:flex;gap:8px}
+    .admin-heading{display:flex;align-items:end;justify-content:space-between;margin:8px 0 14px}.admin-heading h1{margin:0;font-size:24px}.live-pill{border:1px solid rgba(77,238,234,.3);border-radius:999px;padding:7px 10px;color:var(--cyan);font-size:12px;background:rgba(77,238,234,.06)}
+    .metrics{display:grid;grid-template-columns:repeat(5,minmax(140px,1fr));gap:10px;margin-bottom:14px}.metric{position:relative;overflow:hidden;min-height:125px;padding:16px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#1b1b2b,#12121e)}.metric:after{content:"";position:absolute;width:90px;height:90px;right:-35px;bottom:-50px;border-radius:50%;background:var(--accent);filter:blur(22px);opacity:.35}.metric-label{color:var(--muted);font-size:12px;text-transform:uppercase}.metric-value{display:block;font-size:31px;font-weight:900;margin:8px 0 3px}.metric-change{font-size:12px;color:var(--accent)}
+    .dashboard-grid{display:grid;grid-template-columns:1.45fr .75fr;gap:14px}.tabs{display:flex;gap:7px;overflow-x:auto;margin-bottom:12px}.tabs button{white-space:nowrap}.tabs .active{background:linear-gradient(90deg,var(--pink),var(--violet))}.tabs .inactive{background:#252536;border:1px solid #38384c}
+    .table-wrap{overflow:auto}.table-wrap table{width:100%;border-collapse:collapse;min-width:760px}th,td{text-align:left;padding:11px 8px;border-bottom:1px solid #292938}th{color:var(--muted);font-size:11px;text-transform:uppercase}td button{border-radius:8px;padding:7px 9px;margin:2px;font-size:12px}.status{display:inline-flex;padding:5px 8px;border-radius:999px;background:#292938;font-size:11px}.status.online{background:rgba(77,238,234,.12);color:var(--cyan)}.status.vip{background:rgba(255,201,91,.12);color:var(--gold)}.status.blocked{background:rgba(255,59,130,.12);color:#ff8aaa}
+    .activity-item{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid #292938}.activity-dot{width:9px;height:9px;border-radius:50%;background:var(--pink);margin-top:5px;box-shadow:0 0 10px var(--pink)}
+    .menu{position:fixed;z-index:50;top:60px;right:18px;width:280px;border:1px solid var(--line);border-radius:16px;background:#151522;padding:8px;box-shadow:0 20px 60px rgba(0,0,0,.55)}.menu button{width:100%;text-align:left;border:0;border-radius:10px;background:transparent;color:#fff;padding:12px}.menu button:hover{background:#242438}.menu-label{color:var(--muted);font-size:10px;text-transform:uppercase;padding:8px 12px 4px}.toast{position:fixed;right:18px;bottom:18px;z-index:80;background:#202033;border:1px solid #46465c;border-radius:12px;padding:12px 14px}
+    .post-head{display:flex;justify-content:space-between;gap:10px}.post-actions{display:flex;gap:7px}.post-actions button{padding:7px 9px;border-radius:8px;font-size:12px}.post{white-space:pre-wrap;overflow-wrap:anywhere}
+    @media(max-width:900px){.metrics{grid-template-columns:repeat(2,1fr)}.dashboard-grid{grid-template-columns:1fr}.metric:first-child{grid-column:span 2}.profile-bar{align-items:flex-start}.profile-actions{flex-direction:column}.admin-heading{align-items:flex-start;gap:10px}}
+    @media(max-width:560px){header{padding:0 12px}.container{padding:10px}.metrics{grid-template-columns:1fr 1fr}.metric:first-child{grid-column:span 2}.profile-bar{flex-direction:column}.admin-heading{flex-direction:column}.menu{left:10px;right:10px;width:auto}}
   </style>
 </head>
 <body>
-  <header>
-    <div class="logo">MiLive</div>
-    <button id="logout" class="secondary hidden" type="button">Salir</button>
-  </header>
+  <header><div class="brand"><span class="brand-mark">M</span><span>MiLive <span class="muted">Control</span></span></div><div class="header-actions"><button id="header-refresh" class="icon-btn hidden" title="Actualizar">↻</button><button id="menu-btn" class="icon-btn hidden" title="Menú">☰</button><button id="logout" class="btn secondary hidden">Salir</button></div></header>
   <main class="container">
-    <section id="auth-card" class="card">
-      <h1 id="auth-title" class="title">Iniciar sesión</h1>
-      <p id="notice" role="status" aria-live="polite"></p>
-      <form id="auth-form">
-        <div id="name-wrap" class="hidden"><input id="name" autocomplete="name" maxlength="60" placeholder="Nombre y apellido"></div>
-        <div id="country-wrap" class="hidden"><input id="country" autocomplete="country-name" maxlength="60" placeholder="País"></div>
-        <input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="Correo electrónico">
-        <input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Contraseña">
-        <button id="submit" class="full" type="submit">Entrar</button>
-      </form>
-      <div id="auth-links" class="links">
-        <div>¿No tienes cuenta? <button type="button" data-mode="register">Regístrate</button></div>
-        <div>¿Olvidaste tu contraseña? <button type="button" data-mode="recover">Recuperar</button></div>
-      </div>
-      <div id="back-link" class="links hidden"><button type="button" data-mode="login">Volver a iniciar sesión</button></div>
-    </section>
-
+    <section id="auth-card" class="card auth-wrap"><h1 class="title">Accede a MiLive</h1><p id="notice" role="status"></p><form id="auth-form"><div id="name-wrap" class="hidden"><input id="name" autocomplete="name" maxlength="60" placeholder="Nombre y apellido"></div><div id="country-wrap" class="hidden"><input id="country" autocomplete="country-name" maxlength="60" placeholder="País"></div><input id="email" type="email" autocomplete="email" required maxlength="254" placeholder="Correo electrónico"><input id="password" type="password" autocomplete="current-password" required minlength="6" placeholder="Contraseña"><button id="submit" class="btn full" type="submit">Entrar</button></form><div id="auth-links" class="links"><div>¿No tienes cuenta? <button type="button" data-mode="register">Regístrate</button></div><div>¿Olvidaste tu contraseña? <button type="button" data-mode="recover">Recuperar</button></div></div><div id="back-link" class="links hidden"><button type="button" data-mode="login">Volver a iniciar sesión</button></div></section>
     <section id="app" class="hidden">
-      <div class="card">
-        <h2 id="welcome" style="margin:0 0 6px"></h2>
-        <p id="admin-label" class="badge hidden">👑 Administrador</p>
-        <p id="profile-email" class="muted"></p>
+      <div class="card profile-bar"><div class="profile-info"><div class="avatar" id="avatar">M</div><div><h2 id="welcome" style="margin:0 0 4px"></h2><p id="profile-email" class="muted" style="margin:0"></p></div></div><div class="profile-actions"><button id="open-live" class="btn good">● Abrir transmisiones</button><button id="open-profile" class="btn secondary">Mi perfil</button></div></div>
+      <div id="admin-panel" class="hidden">
+        <div class="admin-heading"><div><p class="muted" style="margin:0">CONTROL GENERAL</p><h1>Centro de administración</h1></div><div id="live-status" class="live-pill">● Sistema operativo</div></div>
+        <div class="metrics"><div class="metric" style="--accent:#ff85ad"><span class="metric-label">Registrados</span><span class="metric-value" id="stat-users">0</span><span class="metric-change">Crecimiento en tiempo real</span></div><div class="metric" style="--accent:#4deeea"><span class="metric-label">Activos ahora</span><span class="metric-value" id="stat-online">0</span><span class="metric-change">Conectados hoy</span></div><div class="metric" style="--accent:#ffc95b"><span class="metric-label">Publicaciones</span><span class="metric-value" id="stat-posts">0</span><span class="metric-change">Contenido publicado</span></div><div class="metric" style="--accent:#bb82ff"><span class="metric-label">Reportes</span><span class="metric-value" id="stat-reports">0</span><span class="metric-change">Requieren revisión</span></div><div class="metric" style="--accent:#ff3b82"><span class="metric-label">Retiros</span><span class="metric-value" id="stat-withdrawals">0</span><span class="metric-change">Solicitudes pendientes</span></div></div>
+        <div class="dashboard-grid"><div class="card"><div class="tabs"><button data-tab="users" class="btn active">Usuarios</button><button data-tab="posts" class="btn inactive">Publicaciones</button><button data-tab="reports" class="btn inactive">Reportes</button><button data-tab="withdrawals" class="btn inactive">Retiros</button></div><div id="tab-users" class="tab-panel"><div style="display:flex;justify-content:space-between;gap:10px"><h3 style="margin:0 0 12px">Directorio de usuarios</h3><input id="user-search" style="max-width:220px;margin:0" type="search" placeholder="Buscar usuario..."></div><div class="table-wrap"><table><thead><tr><th>Usuario</th><th>País</th><th>Diamantes</th><th>USDT</th><th>Estado</th><th>Acciones</th></tr></thead><tbody id="users-body"></tbody></table></div></div><div id="tab-posts" class="tab-panel hidden"><h3>Moderación de publicaciones</h3><div id="admin-posts"></div></div><div id="tab-reports" class="tab-panel hidden"><h3>Reportes y denuncias</h3><div id="reports-list"><p class="muted">No hay reportes pendientes.</p></div></div><div id="tab-withdrawals" class="tab-panel hidden"><h3>Solicitudes de retiro</h3><div id="withdrawals-list"><p class="muted">No hay solicitudes pendientes.</p></div></div></div><aside class="card"><h3 style="margin:0 0 4px">Actividad reciente</h3><p class="muted" style="margin-top:4px">Movimientos de la plataforma</p><div id="activity-list"><div class="activity-item"><span class="activity-dot"></span><div><strong>Panel iniciado</strong><p class="muted" style="margin:3px 0">Sistema listo para moderar</p></div></div></div></aside></div>
       </div>
-      <div class="card">
-        <h2 style="margin:0 0 12px">Comparte en MiLive</h2>
-        <textarea id="post-text" rows="3" maxlength="1000" placeholder="¿Qué estás pensando?"></textarea>
-        <button id="publish" class="full" type="button">Publicar</button>
-      </div>
-      <div id="posts"></div>
+      <div class="card"><h2 style="margin:0 0 12px">Publicar en MiLive</h2><textarea id="post-text" rows="3" maxlength="1000" placeholder="Comparte una noticia o anuncio..."></textarea><button id="publish" class="btn full">Publicar</button></div><div id="posts"></div>
     </section>
   </main>
+  <nav id="menu" class="menu hidden"><div class="menu-label">Administración</div><button data-action="users">👥 Gestionar usuarios</button><button data-action="posts">🛡️ Moderar publicaciones</button><button data-action="reports">🚨 Revisar reportes</button><button data-action="withdrawals">💳 Solicitudes de retiro</button><div class="menu-label">Sistema</div><button data-action="stats">📊 Estadísticas</button><button data-action="broadcast">📣 Crear anuncio</button><button data-action="live">🔴 Abrir transmisiones</button></nav><div id="toast" class="toast hidden"></div>
 
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, updateProfile, signOut } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
-    import { getDatabase, ref, get, set, push, onValue } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyCqxldUuKnaEanWmoZp-qfQOixf85gKyKM",
-      authDomain: "milive-1d50a.firebaseapp.com",
-      databaseURL: "https://milive-1d50a-default-rtdb.firebaseio.com",
-      projectId: "milive-1d50a",
-      storageBucket: "milive-1d50a.firebasestorage.app",
-      messagingSenderId: "771789005726",
-      appId: "1:771789005726:web:388b8ef29624564bcfac8f"
-    };
-    const ADMIN_UID = 'xjFcpR2SPkgCqZWuZztK73oRm2m2';
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getDatabase(app);
-    const $ = id => document.getElementById(id);
-    let mode = 'login';
-    let stopPosts = null;
-
-    function message(text = '') { $('notice').textContent = text; }
-    function setMode(next) {
-      mode = next;
-      const registering = mode === 'register';
-      const recovering = mode === 'recover';
-      $('auth-title').textContent = registering ? 'Crear cuenta' : recovering ? 'Recuperar contraseña' : 'Iniciar sesión';
-      $('name-wrap').classList.toggle('hidden', !registering);
-      $('country-wrap').classList.toggle('hidden', !registering);
-      $('password').classList.toggle('hidden', recovering);
-      $('password').required = !recovering;
-      $('password').autocomplete = registering ? 'new-password' : 'current-password';
-      $('submit').textContent = registering ? 'Crear cuenta' : recovering ? 'Enviar enlace de recuperación' : 'Entrar';
-      $('auth-links').classList.toggle('hidden', recovering);
-      $('back-link').classList.toggle('hidden', !recovering);
-      message('');
-    }
-    document.querySelectorAll('[data-mode]').forEach(button => button.addEventListener('click', () => setMode(button.dataset.mode)));
-
-    $('auth-form').addEventListener('submit', async event => {
-      event.preventDefault();
-      const button = $('submit');
-      button.disabled = true;
-      message('');
-      const email = $('email').value.trim().toLowerCase();
-      const password = $('password').value;
-      try {
-        if (mode === 'recover') {
-          await sendPasswordResetEmail(auth, email);
-          message('Enviamos un enlace de recuperación a tu correo.');
-        } else if (mode === 'register') {
-          const name = $('name').value.trim();
-          const country = $('country').value.trim();
-          if (!name) throw new Error('Escribe tu nombre.');
-          const credential = await createUserWithEmailAndPassword(auth, email, password);
-          await updateProfile(credential.user, { displayName: name });
-          await set(ref(db, `users/${credential.user.uid}`), {
-            Name: name, Email: email, Country: country, Diamonds: 0, Usdt: 0, Vip: false, createdAt: Date.now()
-          });
-        } else {
-          await signInWithEmailAndPassword(auth, email, password);
-        }
-      } catch (error) {
-        const messages = {
-          'auth/email-already-in-use': 'Ese correo ya tiene una cuenta.',
-          'auth/invalid-email': 'El correo no tiene un formato válido.',
-          'auth/invalid-credential': 'Correo o contraseña incorrectos.',
-          'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
-          'auth/too-many-requests': 'Demasiados intentos. Espera un momento y vuelve a probar.',
-          'auth/network-request-failed': 'No se pudo conectar. Comprueba tu conexión.'
-        };
-        message(messages[error.code] || error.message || 'No se pudo completar la operación. Revisa Authentication y las reglas de Firebase.');
-      } finally { button.disabled = false; }
-    });
-
-    $('logout').addEventListener('click', () => signOut(auth));
-    $('publish').addEventListener('click', async () => {
-      const user = auth.currentUser;
-      const text = $('post-text').value.trim();
-      if (!user || !text) return;
-      $('publish').disabled = true;
-      try {
-        const profile = (await get(ref(db, `users/${user.uid}`))).val() || {};
-        await push(ref(db, 'posts'), { uid: user.uid, autor: profile.Name || user.displayName || user.email, texto: text, createdAt: Date.now() });
-        $('post-text').value = '';
-        message('Publicación compartida.');
-      } catch (error) { message('No se pudo publicar. Verifica las reglas de Realtime Database.'); }
-      finally { $('publish').disabled = false; }
-    });
-
-    function showPosts(snapshot) {
-      const container = $('posts');
-      container.replaceChildren();
-      const entries = [];
-      snapshot.forEach(child => entries.push({ key: child.key, ...child.val() }));
-      entries.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-      if (!entries.length) { container.innerHTML = '<div class="card muted">Todavía no hay publicaciones.</div>'; return; }
-      entries.slice(0, 100).forEach(post => {
-        const card = document.createElement('article'); card.className = 'card';
-        const author = document.createElement('strong'); author.textContent = post.autor || 'MiLive';
-        const time = document.createElement('p'); time.className = 'muted';
-        time.textContent = post.createdAt ? new Date(post.createdAt).toLocaleString() : '';
-        const body = document.createElement('p'); body.className = 'post'; body.textContent = post.texto || '';
-        card.append(author, time, body); container.append(card);
-      });
-    }
-
-    onAuthStateChanged(auth, async user => {
-      $('auth-card').classList.toggle('hidden', !!user);
-      $('app').classList.toggle('hidden', !user);
-      $('logout').classList.toggle('hidden', !user);
-      if (stopPosts) { stopPosts(); stopPosts = null; }
-      if (!user) return;
-      try {
-        const profileSnapshot = await get(ref(db, `users/${user.uid}`));
-        const profile = profileSnapshot.val() || {};
-        $('welcome').textContent = `Hola, ${profile.Name || user.displayName || 'MiLive'}`;
-        $('profile-email').textContent = user.email || '';
-        $('admin-label').classList.toggle('hidden', user.uid !== ADMIN_UID);
-        stopPosts = onValue(ref(db, 'posts'), showPosts, () => message('No se pueden cargar las publicaciones; revisa las reglas de la base de datos.'));
-      } catch (error) {
-        message('Sesión iniciada, pero no se pudo leer el perfil. Verifica las reglas de /users/$uid.');
-      }
-    });
+    import { getDatabase, ref, get, set, update, push, remove, onValue } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
+    const firebaseConfig={apiKey:"AIzaSyCqxldUuKnaEanWmoZp-qfQOixf85gKyKM",authDomain:"milive-1d50a.firebaseapp.com",databaseURL:"https://milive-1d50a-default-rtdb.firebaseio.com",projectId:"milive-1d50a",storageBucket:"milive-1d50a.firebasestorage.app",messagingSenderId:"771789005726",appId:"1:771789005726:web:388b8ef29624564bcfac8f"};
+    const ADMIN_UID='xjFcpR2SPkgCqZWuZztK73oRm2m2';const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),$=id=>document.getElementById(id);let mode='login',stopListeners=[],postsCache=[],usersCache=[];
+    function message(text=''){ $('notice').textContent=text }function toast(text){$('toast').textContent=text;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2600)}
+    function setMode(next){mode=next;const reg=mode==='register',rec=mode==='recover';document.querySelector('#auth-card .title').textContent=reg?'Crear cuenta':rec?'Recuperar contraseña':'Accede a MiLive';$('name-wrap').classList.toggle('hidden',!reg);$('country-wrap').classList.toggle('hidden',!reg);$('password').classList.toggle('hidden',rec);$('password').required=!rec;$('submit').textContent=reg?'Crear cuenta':rec?'Enviar enlace':'Entrar';$('auth-links').classList.toggle('hidden',rec);$('back-link').classList.toggle('hidden',!rec);message('')}
+    document.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+    $('auth-form').addEventListener('submit',async e=>{e.preventDefault();const b=$('submit');b.disabled=true;message('');try{const email=$('email').value.trim().toLowerCase(),password=$('password').value;if(mode==='recover'){await sendPasswordResetEmail(auth,email);message('Enlace de recuperación enviado.')}else if(mode==='register'){const name=$('name').value.trim(),country=$('country').value.trim();if(!name)throw new Error('Escribe tu nombre.');const c=await createUserWithEmailAndPassword(auth,email,password);await updateProfile(c.user,{displayName:name});await set(ref(db,'users/'+c.user.uid),{Name:name,Email:email,Country:country,Diamonds:0,Usdt:0,Vip:false,Status:'online',LastSeen:Date.now(),createdAt:Date.now()})}else await signInWithEmailAndPassword(auth,email,password)}catch(err){const map={'auth/email-already-in-use':'Ese correo ya tiene una cuenta.','auth/invalid-email':'Correo inválido.','auth/invalid-credential':'Correo o contraseña incorrectos.','auth/weak-password':'La contraseña debe tener al menos 6 caracteres.'};message(map[err.code]||err.message)}finally{b.disabled=false}});
+    $('logout').addEventListener('click',()=>signOut(auth));$('open-live').addEventListener('click',()=>location.href='live.html');$('open-profile').addEventListener('click',()=>toast('Perfil del usuario listo'));$('header-refresh').addEventListener('click',()=>location.reload());$('menu-btn').addEventListener('click',()=>$('menu').classList.toggle('hidden'));document.addEventListener('click',e=>{if(!e.target.closest('#menu')&&!e.target.closest('#menu-btn'))$('menu').classList.add('hidden')});
+    function activateTab(name){document.querySelectorAll('.tab-panel').forEach(p=>p.classList.add('hidden'));document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.add('inactive');b.classList.remove('active')});$('tab-'+name).classList.remove('hidden');const b=document.querySelector('[data-tab="'+name+'"]');b?.classList.remove('inactive');b?.classList.add('active')}
+    document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>activateTab(b.dataset.tab)));document.querySelectorAll('#menu [data-action]').forEach(b=>b.addEventListener('click',()=>{$('menu').classList.add('hidden');const a=b.dataset.action;if(['users','posts','reports','withdrawals'].includes(a))activateTab(a);else if(a==='live')location.href='live.html';else if(a==='broadcast'){$('post-text').focus();$('post-text').placeholder='Escribe el anuncio para todos los usuarios...'}else toast('Estadísticas actualizadas')}));
+    $('publish').addEventListener('click',async()=>{const u=auth.currentUser,text=$('post-text').value.trim();if(!u||!text)return;$('publish').disabled=true;try{const p=(await get(ref(db,'users/'+u.uid))).val()||{};await push(ref(db,'posts'),{uid:u.uid,autor:p.Name||u.displayName||u.email,texto:text,createdAt:Date.now(),reports:0});$('post-text').value='';toast('Publicación publicada')}catch(e){toast('No se pudo publicar')}finally{$('publish').disabled=false}});
+    function postCard(post,admin=false){const card=document.createElement('article');card.className='card';const head=document.createElement('div');head.className='post-head';const left=document.createElement('div');const author=document.createElement('strong');author.textContent=post.autor||'MiLive';const time=document.createElement('p');time.className='muted';time.textContent=post.createdAt?new Date(post.createdAt).toLocaleString():'';left.append(author,time);head.append(left);if(admin){const actions=document.createElement('div');actions.className='post-actions';const del=document.createElement('button');del.className='btn danger';del.textContent='Eliminar';del.onclick=async()=>{if(confirm('¿Eliminar esta publicación?')){await remove(ref(db,'posts/'+post.key));toast('Publicación eliminada')}};actions.append(del);head.append(actions)}const body=document.createElement('p');body.className='post';body.textContent=post.texto||'';card.append(head,body);return card}
+    function renderPosts(s){const c=$('posts');c.replaceChildren();postsCache=[];s.forEach(ch=>postsCache.push({key:ch.key,...ch.val()}));postsCache.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));$('stat-posts').textContent=postsCache.length;if(!postsCache.length)c.innerHTML='<div class="card muted">Todavía no hay publicaciones.</div>';else postsCache.slice(0,100).forEach(p=>c.append(postCard(p,false)));const ap=$('admin-posts');ap.replaceChildren();postsCache.forEach(p=>ap.append(postCard(p,true)))}
+    function renderUsers(s){usersCache=[];s.forEach(ch=>usersCache.push({uid:ch.key,...ch.val()}));$('stat-users').textContent=usersCache.length;$('stat-online').textContent=usersCache.filter(u=>u.Status==='online'||u.LastSeen&&Date.now()-u.LastSeen<15*60*1000).length;const filter=$('user-search').value.trim().toLowerCase();const filtered=usersCache.filter(u=>(`${u.Name||''} ${u.Email||''} ${u.Country||''}`).toLowerCase().includes(filter));const body=$('users-body');body.replaceChildren();if(!filtered.length){body.innerHTML='<tr><td colspan="6" class="muted">No se encontraron usuarios</td></tr>';return}filtered.forEach(u=>{const tr=document.createElement('tr');const td=v=>{const x=document.createElement('td');typeof v==='string'?x.textContent=v:x.append(v);tr.append(x)};td(u.Name||'Sin nombre');td(u.Country||'—');td(String(u.Diamonds??0));td(String(u.Usdt??0));const status=document.createElement('span');status.className='status '+(u.Blocked?'blocked':u.Status==='online'?'online':u.Vip?'vip':'');status.textContent=u.Blocked?'Bloqueado':u.Status==='online'?'En línea':u.Vip?'VIP':'Normal';td(status);const actions=document.createElement('div');const vip=document.createElement('button');vip.className='btn secondary';vip.textContent=u.Vip?'Quitar VIP':'VIP';vip.onclick=()=>{set(ref(db,'users/'+u.uid+'/Vip'),!u.Vip);toast(u.Vip?'VIP retirado':'Usuario ascendido a VIP')};const add=document.createElement('button');add.className='btn good';add.textContent='+100 💎';add.onclick=()=>set(ref(db,'users/'+u.uid+'/Diamonds'),Number(u.Diamonds||0)+100);const block=document.createElement('button');block.className='btn danger';block.textContent=u.Blocked?'Desbloquear':'Bloquear';block.onclick=()=>{set(ref(db,'users/'+u.uid+'/Blocked'),!u.Blocked);set(ref(db,'users/'+u.uid+'/Status'),'offline');toast(u.Blocked?'Cuenta desbloqueada':'Cuenta bloqueada')};actions.append(vip,add,block);td(actions);body.append(tr)})}
+    $('user-search').addEventListener('input',()=>get(ref(db,'users')).then(s=>renderUsers(s)));
+    onAuthStateChanged(auth,async u=>{$('auth-card').classList.toggle('hidden',!!u);$('app').classList.toggle('hidden',!u);$('logout').classList.toggle('hidden',!u);$('menu-btn').classList.toggle('hidden',!u);$('header-refresh').classList.toggle('hidden',!u);stopListeners.forEach(s=>s());stopListeners=[];if(!u)return;try{const ps=await get(ref(db,'users/'+u.uid)),p=ps.val()||{};$('welcome').textContent='Hola, '+(p.Name||u.displayName||'MiLive');$('profile-email').textContent=u.email||'';$('avatar').textContent=(p.Name||u.displayName||'M').charAt(0).toUpperCase();const admin=u.uid===ADMIN_UID;$('admin-panel').classList.toggle('hidden',!admin);if(p.Blocked&&!admin){await signOut(auth);message('Esta cuenta está bloqueada.');return}await set(ref(db,'users/'+u.uid+'/Status'),'online');await set(ref(db,'users/'+u.uid+'/LastSeen'),Date.now());stopListeners.push(onValue(ref(db,'posts'),renderPosts));if(admin){stopListeners.push(onValue(ref(db,'users'),renderUsers));stopListeners.push(onValue(ref(db,'withdrawals'),s=>{let c=0;s.forEach(()=>c++);$('stat-withdrawals').textContent=c;const l=$('withdrawals-list');l.replaceChildren();if(!c){l.innerHTML='<p class="muted">No hay solicitudes pendientes.</p>';return}s.forEach(ch=>{const x=ch.val()||{},card=document.createElement('div');card.className='card';const p=document.createElement('p');p.textContent=(x.Name||x.Email||ch.key)+' — '+(x.Amount||x.Usdt||0)+' USDT — '+(x.Status||'Pendiente');const ok=document.createElement('button');ok.className='btn good';ok.textContent='Aprobar';ok.onclick=()=>update(ref(db,'withdrawals/'+ch.key),{Status:'Aprobado'});const no=document.createElement('button');no.className='btn danger';no.textContent='Rechazar';no.onclick=()=>update(ref(db,'withdrawals/'+ch.key),{Status:'Rechazado'});card.append(p,ok,no);l.append(card)})}));stopListeners.push(onValue(ref(db,'reports'),s=>{let c=0;s.forEach(()=>c++);$('stat-reports').textContent=c;const l=$('reports-list');l.replaceChildren();if(!c){l.innerHTML='<p class="muted">No hay reportes pendientes.</p>';return}s.forEach(ch=>{const x=ch.val()||{},card=document.createElement('div');card.className='card';const p=document.createElement('p');p.textContent=(x.type||'Reporte')+' — '+(x.reason||x.description||'Sin descripción');const resolve=document.createElement('button');resolve.className='btn good';resolve.textContent='Resolver';resolve.onclick=()=>remove(ref(db,'reports/'+ch.key));const block=document.createElement('button');block.className='btn danger';block.textContent='Bloquear usuario';block.onclick=()=>{if(x.uid)set(ref(db,'users/'+x.uid+'/Blocked'),true);remove(ref(db,'reports/'+ch.key))};card.append(p,resolve,block);l.append(card)})}))}}catch(e){message('No se pudo cargar el perfil. Revisa las reglas de Firebase.')}});
   </script>
 </body>
 </html>
