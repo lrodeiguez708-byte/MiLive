@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d0d12"><title>MiLive · Transmisión en vivo</title>
+  <style>
+    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+    body{margin:0;background:#0d0d12;color:#fff;padding-bottom:30px}header{background:#0d0d12;padding:14px 18px;border-bottom:1.5px solid #ff0055;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}.logo,.title{background:linear-gradient(90deg,#ff0055,#9d00ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.logo{font-size:20px;font-weight:800}.container{max-width:520px;margin:auto;padding:16px}.card{background:#16161e;border:1px solid #2a2a35;border-radius:14px;padding:16px;margin-bottom:14px}.hidden{display:none!important}input,button{width:100%;background:#1e1e26;border:1px solid #2f2f3d;color:#fff;padding:13px 15px;border-radius:10px;margin:0 0 12px;font-size:15px}button{background:linear-gradient(90deg,#ff0055,#8a00ff);border:0;border-radius:25px;font-weight:700;cursor:pointer}.secondary{background:#23232e;border:1px solid #383844}#videos{display:grid;gap:10px}.video{width:100%;aspect-ratio:9/16;max-height:480px;border-radius:14px;background:#000;object-fit:cover}.muted{color:#a0a0ab;font-size:13px}.badge{color:#ffcf52}.notice{min-height:20px;color:#ff9fbd;text-align:center}
+  </style>
+</head>
+<body>
+<header><div class="logo">MiLive</div><button id="back" class="secondary" style="width:auto;margin:0;padding:9px 14px" type="button">Salir del Live</button></header>
+<main class="container">
+  <section class="card">
+    <h1 class="title">Transmisión en vivo</h1>
+    <p id="status" class="notice" role="status">Configura LiveKit para conectar la cámara.</p>
+    <input id="room" maxlength="80" placeholder="Nombre de la sala">
+    <input id="displayName" maxlength="80" placeholder="Nombre para mostrar">
+    <button id="start" type="button">Crear / iniciar Live</button>
+    <button id="stop" class="secondary" type="button">Detener Live</button>
+  </section>
+  <section class="card"><div id="videos"></div></section>
+</main>
+<script type="module">
+  import { Room, RoomEvent, Track } from 'https://esm.sh/livekit-client@2.15.3';
+
+  const status = document.querySelector('#status');
+  const roomInput = document.querySelector('#room');
+  const nameInput = document.querySelector('#displayName');
+  const videos = document.querySelector('#videos');
+  let room;
+
+  function message(text){status.textContent=text}
+  async function getToken(roomName, displayName){
+    const response = await fetch('/api/livekit-token',{
+      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({roomName,displayName})
+    });
+    if(!response.ok) throw new Error(await response.text());
+    return response.json();
+  }
+  function attachTrack(track, participant){
+    if(track.kind !== Track.Kind.Video && track.kind !== Track.Kind.Audio) return;
+    if(track.kind === Track.Kind.Video){
+      const element=track.attach();element.className='video';element.playsInline=true;videos.append(element);
+      element.dataset.participant=participant.identity;
+    }else{document.body.append(...track.attach());}
+  }
+  document.querySelector('#start').addEventListener('click',async()=>{
+    const roomName=roomInput.value.trim(),displayName=nameInput.value.trim();
+    if(!roomName||!displayName)return message('Escribe el nombre de sala y tu nombre.');
+    message('Solicitando permiso y conectando…');
+    try{
+      const tokenData=await getToken(roomName,displayName);
+      room=new Room({adaptiveStream:true,dynacast:true});
+      room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>attachTrack(track,participant));
+      room.on(RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(el=>el.remove()));
+      room.on(RoomEvent.Disconnected,()=>message('La transmisión terminó.'));
+      await room.connect(tokenData.url,tokenData.token);
+      await room.localParticipant.enableCameraAndMicrophone();
+      message(`En vivo en la sala: ${roomName}`);
+    }catch(error){console.error(error);message(`No se pudo iniciar: ${error.message}`)}
+  });
+  document.querySelector('#stop').addEventListener('click',async()=>{if(room){await room.disconnect();room=undefined;}message('Transmisión detenida.')});
+  document.querySelector('#back').addEventListener('click',()=>history.length>1?history.back():location.assign('./'));
+</script>
+</body>
+</html>
