@@ -1,67 +1,106 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0d0d12"><title>MiLive · Transmisión en vivo</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d0d12">
+  <title>MiLive · Transmisión en vivo</title>
   <style>
     *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-    body{margin:0;background:#0d0d12;color:#fff;padding-bottom:30px}header{background:#0d0d12;padding:14px 18px;border-bottom:1.5px solid #ff0055;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}.logo,.title{background:linear-gradient(90deg,#ff0055,#9d00ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.logo{font-size:20px;font-weight:800}.container{max-width:520px;margin:auto;padding:16px}.card{background:#16161e;border:1px solid #2a2a35;border-radius:14px;padding:16px;margin-bottom:14px}.hidden{display:none!important}input,button{width:100%;background:#1e1e26;border:1px solid #2f2f3d;color:#fff;padding:13px 15px;border-radius:10px;margin:0 0 12px;font-size:15px}button{background:linear-gradient(90deg,#ff0055,#8a00ff);border:0;border-radius:25px;font-weight:700;cursor:pointer}.secondary{background:#23232e;border:1px solid #383844}#videos{display:grid;gap:10px}.video{width:100%;aspect-ratio:9/16;max-height:480px;border-radius:14px;background:#000;object-fit:cover}.muted{color:#a0a0ab;font-size:13px}.badge{color:#ffcf52}.notice{min-height:20px;color:#ff9fbd;text-align:center}
+    body{margin:0;background:#0d0d12;color:#fff;padding-bottom:30px}
+    header{background:#0d0d12;padding:14px 18px;border-bottom:1.5px solid #ff0055;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+    .logo,.title{background:linear-gradient(90deg,#ff0055,#9d00ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.logo{font-size:20px;font-weight:800}
+    .container{max-width:520px;margin:auto;padding:16px}.card{background:#16161e;border:1px solid #2a2a35;border-radius:14px;padding:16px;margin-bottom:14px}
+    .hidden{display:none!important}.title{text-align:center;font-size:24px;font-weight:800;margin:18px 0}
+    input,textarea,select{width:100%;background:#1e1e26;border:1px solid #2f2f3d;color:#fff;padding:13px 15px;border-radius:10px;margin:0 0 12px;font-size:15px;outline:none}
+    input:focus,textarea:focus,select:focus{border-color:#ff0055}button{background:linear-gradient(90deg,#ff0055,#8a00ff);color:#fff;border:0;padding:12px 16px;border-radius:25px;font-weight:700;cursor:pointer;font-size:14px;margin-bottom:10px;width:100%}
+    button:disabled{opacity:.6}.secondary{background:#23232e;border:1px solid #383844}.muted{color:#a0a0ab;font-size:13px}.notice{min-height:20px;color:#ff9fbd;text-align:center;font-size:13px}
+    #videos{display:grid;gap:10px}.video{width:100%;aspect-ratio:9/16;max-height:480px;border-radius:14px;background:#000;object-fit:cover}
+    .social-row{display:flex;gap:8px}.social-row>*{flex:1}.social-row button{margin:0}.social-status{min-height:18px;margin:8px 0}
   </style>
 </head>
 <body>
-<header><div class="logo">MiLive</div><button id="back" class="secondary" style="width:auto;margin:0;padding:9px 14px" type="button">Salir del Live</button></header>
-<main class="container">
-  <section class="card">
-    <h1 class="title">Transmisión en vivo</h1>
-    <p id="status" class="notice" role="status">Configura LiveKit para conectar la cámara.</p>
-    <input id="room" maxlength="80" placeholder="Nombre de la sala">
-    <input id="displayName" maxlength="80" placeholder="Nombre para mostrar">
-    <button id="start" type="button">Crear / iniciar Live</button>
-    <button id="stop" class="secondary" type="button">Detener Live</button>
-  </section>
-  <section class="card"><div id="videos"></div></section>
-</main>
-<script type="module">
-  import { Room, RoomEvent, Track } from 'https://esm.sh/livekit-client@2.15.3';
+  <header><div class="logo">MiLive Live</div><button id="back" class="secondary" style="width:auto;margin:0;padding:9px 14px" type="button">Salir del Live</button></header>
+  <main class="container">
+    <section class="card">
+      <h1 class="title">Transmisión en vivo</h1>
+      <p id="status" class="notice" role="status">Verificando tu sesión…</p>
+      <input id="room" maxlength="80" placeholder="Nombre de la sala">
+      <input id="displayName" maxlength="80" placeholder="Nombre para mostrar">
 
-  const status = document.querySelector('#status');
-  const roomInput = document.querySelector('#room');
-  const nameInput = document.querySelector('#displayName');
-  const videos = document.querySelector('#videos');
-  let room;
+      <h2 style="font-size:17px;margin:8px 0">Configuración social</h2>
+      <p class="muted">Conecta enlaces públicos de tus perfiles. Esta configuración no publica automáticamente ni comparte una clave privada.</p>
+      <label for="facebookUrl" class="muted">Facebook</label>
+      <input id="facebookUrl" type="url" placeholder="https://www.facebook.com/tu-pagina">
+      <label for="tiktokUrl" class="muted">TikTok</label>
+      <input id="tiktokUrl" type="url" placeholder="https://www.tiktok.com/@tuusuario">
+      <div class="social-row">
+        <button id="openFacebook" class="secondary" type="button">Abrir Facebook</button>
+        <button id="openTikTok" class="secondary" type="button">Abrir TikTok</button>
+      </div>
+      <p id="socialStatus" class="muted social-status" role="status"></p>
 
-  function message(text){status.textContent=text}
-  async function getToken(roomName, displayName){
-    const response = await fetch('/api/livekit-token',{
-      method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({roomName,displayName})
+      <button id="saveSocial" type="button">Guardar configuración social</button>
+      <button id="start" type="button">Crear / iniciar Live</button>
+      <button id="stop" class="secondary" type="button">Detener Live</button>
+    </section>
+    <section class="card"><div id="videos"></div></section>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';
+    import { getAuth, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';
+    import { Room, RoomEvent, Track } from 'https://esm.sh/livekit-client@2.15.3';
+
+    const firebaseConfig={apiKey:'AIzaSyCqxldUuKnaEanWmoZp-qfQOixf85gKyKM',authDomain:'milive-1d50a.firebaseapp.com',databaseURL:'https://milive-1d50a-default-rtdb.firebaseio.com',projectId:'milive-1d50a',storageBucket:'milive-1d50a.firebasestorage.app',messagingSenderId:'771789005726',appId:'1:771789005726:web:388b8ef29624564bcfac8f'};
+    const app=initializeApp(firebaseConfig), auth=getAuth(app);
+    const status=document.querySelector('#status'), socialStatus=document.querySelector('#socialStatus'), roomInput=document.querySelector('#room'), nameInput=document.querySelector('#displayName'), facebookInput=document.querySelector('#facebookUrl'), tiktokInput=document.querySelector('#tiktokUrl'), videos=document.querySelector('#videos');
+    let room, currentUser;
+
+    function message(text){status.textContent=text}
+    function socialMessage(text){socialStatus.textContent=text}
+    function isPlatformUrl(raw,hostNames){try{const u=new URL(raw);return u.protocol==='https:'&&hostNames.some(host=>u.hostname.toLower===host||u.hostname.endsWith('.'+host))?u.href:null}catch{return null}}
+
+    onAuthStateChanged(auth,user=>{
+      currentUser=user;
+      if(!user){message('Debes iniciar sesión para iniciar un Live.');document.querySelector('#start').disabled=true;return}
+      document.querySelector('#start').disabled=false;nameInput.value=user.displayName||user.email||'';message('Sesión verificada. Configura tu sala.');
+      const saved=JSON.parse(localStorage.getItem(`milive-social-${user.uid}`)||'{}');facebookInput.value=saved.facebook||'';tiktokInput.value=saved.tiktok||'';
     });
-    if(!response.ok) throw new Error(await response.text());
-    return response.json();
-  }
-  function attachTrack(track, participant){
-    if(track.kind !== Track.Kind.Video && track.kind !== Track.Kind.Audio) return;
-    if(track.kind === Track.Kind.Video){
-      const element=track.attach();element.className='video';element.playsInline=true;videos.append(element);
-      element.dataset.participant=participant.identity;
-    }else{document.body.append(...track.attach());}
-  }
-  document.querySelector('#start').addEventListener('click',async()=>{
-    const roomName=roomInput.value.trim(),displayName=nameInput.value.trim();
-    if(!roomName||!displayName)return message('Escribe el nombre de sala y tu nombre.');
-    message('Solicitando permiso y conectando…');
-    try{
-      const tokenData=await getToken(roomName,displayName);
-      room=new Room({adaptiveStream:true,dynacast:true});
-      room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>attachTrack(track,participant));
-      room.on(RoomEvent.TrackUnsubscribed,(track)=>track.detach().forEach(el=>el.remove()));
-      room.on(RoomEvent.Disconnected,()=>message('La transmisión terminó.'));
-      await room.connect(tokenData.url,tokenData.token);
-      await room.localParticipant.enableCameraAndMicrophone();
-      message(`En vivo en la sala: ${roomName}`);
-    }catch(error){console.error(error);message(`No se pudo iniciar: ${error.message}`)}
-  });
-  document.querySelector('#stop').addEventListener('click',async()=>{if(room){await room.disconnect();room=undefined;}message('Transmisión detenida.')});
-  document.querySelector('#back').addEventListener('click',()=>history.length>1?history.back():location.assign('./'));
-</script>
+
+    document.querySelector('#saveSocial').addEventListener('click',()=>{
+      if(!currentUser)return socialMessage('Inicia sesión primero.');
+      const facebook=facebookInput.value.trim(), tiktok=tiktokInput.value.trim();
+      if(facebook&&!isPlatformUrl(facebook,['facebook.com','fb.watch']))return socialMessage('Introduce un enlace HTTPS válido de Facebook.');
+      if(tiktok&&!isPlatformUrl(tiktok,['tiktok.com']))return socialMessage('Introduce un enlace HTTPS válido de TikTok.');
+      localStorage.setItem(`milive-social-${currentUser.uid}`,JSON.stringify({facebook,tiktok}));socialMessage('Configuración social guardada en este dispositivo.');
+    });
+
+    function openSocial(raw,hosts){const u=isPlatformUrl(raw,hosts);if(!u)return socialMessage('Primero guarda un enlace válido.');window.open(u,'_blank','noopener,noreferrer')}
+    document.querySelector('#openFacebook').addEventListener('click',()=>openSocial(facebookInput.value,['facebook.com','fb.watch']));
+    document.querySelector('#openTikTok').addEventListener('click',()=>openSocial(tiktokInput.value,['tiktok.com']));
+
+    async function getToken(roomName,displayName){
+      if(!currentUser)throw new Error('Sesión requerida');
+      const idToken=await currentUser.getIdToken();
+      const response=await fetch('/api/livekit-token',{method:'POST',headers:{'content-type':'application/json','authorization:`Bearer ${idToken}`},body:JSON.stringify({roomName,displayName})});
+      if(!response.ok)throw new Error(await response.text());return response.json();
+    }
+
+    function attachTrack(track,participant){
+      if(track.kind===Track.Kind.Video){const element=track.attach();element.className='video';element.playsInline=true;videos.append(element)}
+      else if(track.kind===Track.Kind.Audio){document.body.append(...track.attach())}
+    }
+
+    document.querySelector('#start').addEventListener('click',async()=>{
+      const roomName=roomInput.value.trim(),displayName=nameInput.value.trim();
+      if(!roomName||!displayName)return message('Escribe el nombre de sala y tu nombre.');
+      message('Solicitando permiso y conectando…');
+      try{const tokenData=await getToken(roomName,displayName);room=new Room({adaptiveStream:true,dynacast:true});room.on(RoomEvent.TrackSubscribed,(track,publication,participant)=>attachTrack(track,participant));room.on(RoomEvent.TrackUnsubscribed,track=>track.detach().forEach(el=>el.remove()));room.on(RoomEvent.Disconnected,()=>message('La transmisión terminó.'));await room.connect(tokenData.url,tokenData.token);await room.localParticipant.enableCameraAndMicrophone();message(`En vivo en la sala: ${roomName}`)}catch(error){console.error(error);message(`No se pudo iniciar: ${error.message}`)}
+    });
+
+    document.querySelector('#stop').addEventListener('click',async()=>{if(room){await room.disconnect();room=undefined}videos.replaceChildren();message('Transmisión detenida.')});
+    document.querySelector('#back').addEventListener('click',()=>history.length>1?history.back():location.assign('./'));
+  </script>
 </body>
 </html>
