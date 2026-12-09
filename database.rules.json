@@ -1,0 +1,48 @@
+{
+  "rules": {
+    "users": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')",
+        ".write": "auth != null && (auth.uid === $uid || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')",
+        "Vip": { ".write": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'" },
+        "Diamonds": { ".write": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'" },
+        "Usdt": { ".write": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'" },
+        "Blocked": { ".write": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'" },
+        "Status": { ".write": "auth != null && auth.uid === $uid" },
+        "LastSeen": { ".write": "auth != null && auth.uid === $uid" }
+      }
+    },
+    "posts": {
+      ".read": "auth != null",
+      "$post": {
+        ".write": "auth != null && ((!data.exists() && (!newData.exists() || newData.child('uid').val() === auth.uid)) || (data.exists() && data.child('uid').val() === auth.uid) || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
+      }
+    },
+    "chat": {
+      "$room": {
+        ".read": "auth != null",
+        "$message": {
+          ".write": "auth != null && (!data.exists() && newData.child('uid').val() === auth.uid) || (auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
+        }
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')",
+        ".write": "auth != null && (auth.uid === $uid || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
+      }
+    },
+    "reports": {
+      ".read": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'",
+      "$report": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() !== null) || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
+      }
+    },
+    "withdrawals": {
+      ".read": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'",
+      "$request": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
+      }
+    }
+  }
+}
