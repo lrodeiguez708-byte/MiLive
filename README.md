@@ -11,6 +11,12 @@
 - Chat público por salas en tiempo real.
 - Centro de notificaciones por usuario.
 - Menú administrativo adaptable para móvil y escritorio.
+- Perfiles públicos con biografía, seguidores, seguidos y publicaciones.
+- Directorio de personas y seguimiento entre usuarios.
+- Me gusta y comentarios en publicaciones.
+- Mensajes privados con lista de conversaciones.
+- Historias con vistas y reacciones.
+- Compra de regalos con diamantes e inventario personal.
 
 ## Seguridad necesaria antes de producción
 
@@ -22,4 +28,6 @@ Este proyecto usa Firebase. Debes configurar reglas de Realtime Database que imp
 - Crear o resolver reportes sin las validaciones correspondientes.
 - Acceder a retiros sin un rol administrativo verificado.
 
-Las funciones sensibles de moderación y entrega de premios deben validarse en Firebase Cloud Functions mediante el token del usuario, el UID administrador y el rol almacenado en la base de datos.
+Las compras de regalos se validan en Firebase Cloud Functions; el precio se obtiene del catálogo del servidor y el saldo se descuenta mediante una transacción. Despliega Functions, Hosting y las reglas de Realtime Database con `firebase deploy --only functions,hosting,database` desde la raíz del repositorio.
+
+Los campos públicos se guardan por separado de los datos privados del perfil. Mantén las reglas de Realtime Database desplegadas: permiten que cada usuario gestione solo sus seguimientos, reacciones, comentarios y mensajes, y reservan el saldo de diamantes para el administrador y la función de compra.

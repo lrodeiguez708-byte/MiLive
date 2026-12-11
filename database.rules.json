@@ -1,9 +1,14 @@
 {
   "rules": {
     "users": {
+      ".read": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'",
       "$uid": {
         ".read": "auth != null && (auth.uid === $uid || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')",
-        ".write": "auth != null && (auth.uid === $uid || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')",
+        "Name": { ".write": "auth != null && auth.uid === $uid" },
+        "Email": { ".write": "auth != null && auth.uid === $uid" },
+        "Country": { ".write": "auth != null && auth.uid === $uid" },
+        "Bio": { ".write": "auth != null && auth.uid === $uid" },
+        "createdAt": { ".write": "auth != null && auth.uid === $uid" },
         "Vip": { ".write": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'" },
         "Diamonds": { ".write": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'" },
         "Usdt": { ".write": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'" },
@@ -12,17 +17,95 @@
         "LastSeen": { ".write": "auth != null && auth.uid === $uid" }
       }
     },
+    "publicProfiles": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid"
+      }
+    },
+    "following": {
+      "$uid": {
+        ".read": "auth != null",
+        "$targetUid": {
+          ".write": "auth != null && auth.uid === $uid && $uid !== $targetUid && root.child('users').child($targetUid).exists() && (!newData.exists() || newData.val() === true)"
+        }
+      }
+    },
+    "followers": {
+      "$uid": {
+        ".read": "auth != null",
+        "$followerUid": {
+          ".write": "auth != null && auth.uid === $followerUid && $uid !== $followerUid && root.child('users').child($uid).exists() && (!newData.exists() || newData.val() === true)"
+        }
+      }
+    },
     "posts": {
       ".read": "auth != null",
       "$post": {
         ".write": "auth != null && ((!data.exists() && (!newData.exists() || newData.child('uid').val() === auth.uid)) || (data.exists() && data.child('uid').val() === auth.uid) || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
       }
     },
+    "likes": {
+      "$postId": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('posts').child($postId).exists() && (!newData.exists() || newData.val() === true)"
+        }
+      }
+    },
+    "comments": {
+      "$postId": {
+        ".read": "auth != null",
+        "$commentId": {
+          ".write": "auth != null && root.child('posts').child($postId).exists() && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && !newData.exists()))",
+          ".validate": "newData.hasChildren(['uid', 'name', 'text', 'createdAt']) && newData.child('text').isString() && newData.child('text').val().length <= 500"
+        }
+      }
+    },
     "chat": {
       "$room": {
         ".read": "auth != null",
         "$message": {
-          ".write": "auth != null && (!data.exists() && newData.child('uid').val() === auth.uid) || (auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
+          ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
+        }
+      }
+    },
+    "directMessages": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$otherUid": {
+          "$messageId": {
+            ".write": "auth != null && $uid !== $otherUid && root.child('users').child($uid).exists() && root.child('users').child($otherUid).exists() && (auth.uid === $uid || auth.uid === $otherUid) && auth.uid === newData.child('uid').val() && !data.exists()",
+            ".validate": "newData.hasChildren(['uid', 'name', 'text', 'createdAt']) && newData.child('text').isString() && newData.child('text').val().length <= 500"
+          }
+        }
+      }
+    },
+    "inventory": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid"
+      }
+    },
+    "stories": {
+      ".read": "auth != null",
+      "$storyId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && data.child('uid').val() === auth.uid && !newData.exists()))",
+        ".validate": "newData.hasChildren(['uid', 'text', 'createdAt', 'expiresAt']) && newData.child('text').isString() && newData.child('text').val().length <= 280"
+      }
+    },
+    "storyViews": {
+      "$storyId": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('stories').child($storyId).exists() && (!newData.exists() || newData.val() === true)"
+        }
+      }
+    },
+    "storyReactions": {
+      "$storyId": {
+        ".read": "auth != null",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && root.child('stories').child($storyId).exists() && (!newData.exists() || newData.val() === 'heart')"
         }
       }
     },
