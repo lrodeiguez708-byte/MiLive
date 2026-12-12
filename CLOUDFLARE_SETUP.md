@@ -2,44 +2,29 @@
 
 El Worker sustituye las rutas de Firebase Functions para emitir tokens de LiveKit y comprar regalos. Firebase Hosting y Realtime Database permanecen en el plan Spark.
 
-## 1. Crear y publicar el Worker
+## 1. Preparar el despliegue automático
 
-Instala Wrangler y accede a tu cuenta de Cloudflare desde Termux:
+Wrangler no funciona en Termux Android/ARM64. GitHub Actions lo ejecuta en Linux cuando los cambios llegan a `main`, así que no lo instales en el teléfono.
 
-```bash
-npm install --global wrangler
-wrangler login
-cd ~/MiLive/workers/api
-wrangler deploy
-```
+En Cloudflare crea un API token con permisos de **Workers Scripts: Edit** y **Account Settings: Read** para la cuenta donde publicarás el Worker. En GitHub abre **MiLive → Settings → Secrets and variables → Actions → New repository secret** y agrega estos secretos:
 
-Al finalizar, Wrangler muestra una URL similar a `https://milive-api.TU_SUBDOMINIO.workers.dev`. Guarda el subdominio: lo usarás en el paso 4.
+| Nombre | Valor |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | El token de Cloudflare |
+| `CLOUDFLARE_ACCOUNT_ID` | El Account ID de Cloudflare |
+| `LIVEKIT_API_KEY` | La API Key de LiveKit |
+| `LIVEKIT_API_SECRET` | El API Secret de LiveKit |
+| `FIREBASE_SERVICE_ACCOUNT` | El JSON completo de la cuenta de servicio de Firebase |
+
+El workflow `.github/workflows/deploy-worker.yml` despliega Wrangler y configura los secretos del Worker automáticamente al integrar los cambios en `main`.
+
+Después del primer despliegue, en Cloudflare busca el Worker `milive-api` y copia su URL `workers.dev`, similar a `https://milive-api.TU_SUBDOMINIO.workers.dev`.
 
 ## 2. Crear una cuenta de servicio de Firebase
 
 En Google Cloud Console, abre el proyecto `milive-1d50a` y crea una cuenta de servicio con permiso de administrador de Realtime Database. Genera una clave JSON y guárdala solo en un lugar privado; permite al Worker actualizar el saldo y el inventario.
 
-Configura estos secretos de Wrangler en `workers/api`:
-
-```bash
-wrangler secret put LIVEKIT_API_KEY
-wrangler secret put LIVEKIT_API_SECRET
-wrangler secret put FIREBASE_SERVICE_ACCOUNT
-```
-
-Wrangler pide cada valor en la terminal. Para LiveKit, pega las credenciales de tu proyecto. Para `FIREBASE_SERVICE_ACCOUNT`, pega el JSON completo en una sola línea; puedes compactarlo en Termux sin imprimirlo con:
-
-```bash
-python -c 'import json,sys; print(json.dumps(json.load(sys.stdin), separators=(",",":")))' < ~/service-account.json | wrangler secret put FIREBASE_SERVICE_ACCOUNT
-```
-
-No subas la clave a GitHub ni la compartas en chats. Borra la copia descargada cuando termines de cargarla de forma segura.
-
-Despliega otra vez para activar los secretos:
-
-```bash
-wrangler deploy
-```
+No introduzcas estas credenciales en Termux ni en `api-config.js`. GitHub Actions las manda a Cloudflare como secretos del Worker; nunca se imprimen en el log del workflow.
 
 ## 3. Permitir el dominio del sitio
 
@@ -53,7 +38,7 @@ Edita `~/MiLive/api-config.js` y reemplaza `YOUR_ACCOUNT_SUBDOMAIN` por el subdo
 export const API_BASE_URL = 'https://milive-api.TU_SUBDOMINIO.workers.dev';
 ```
 
-Publica la web y las reglas desde la raíz del proyecto:
+Publica la web y las reglas desde Termux, sin desplegar Functions:
 
 ```bash
 cd ~/MiLive
