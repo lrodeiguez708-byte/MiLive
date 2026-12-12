@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./ui.css">
 <title>MiLive — Perfiles</title>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#090914;color:#fff}.hidden{display:none!important}.bar{height:68px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ff3b82}.logo{font-weight:900}.container{max-width:760px;margin:auto;padding:16px}.card{border:1px solid #303044;border-radius:18px;background:#151522;padding:18px;margin:12px 0}.avatar{width:94px;height:94px;border-radius:30px;display:grid;place-items:center;font-size:34px;font-weight:900;background:linear-gradient(135deg,#ff3b82,#8f3cff)}.profile{display:flex;align-items:center;gap:16px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.stat{text-align:center;border:1px solid #303044;border-radius:12px;padding:12px}.stat strong{display:block;font-size:22px}.muted{color:#aaaabd}.btn{border:0;border-radius:11px;padding:10px 13px;color:#fff;font-weight:bold;background:linear-gradient(90deg,#ff3b82,#8f3cff);cursor:pointer}.secondary{background:#272737;border:1px solid #3b3b50}input,textarea{width:100%;border:1px solid #353549;border-radius:11px;background:#1d1d2b;color:#fff;padding:12px;margin:8px 0}.people{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #303044}.people:last-child{border-bottom:0}.notice{min-height:20px;color:#ff9cbc}@media(max-width:500px){.profile{align-items:flex-start}.stats{grid-template-columns:repeat(3,1fr)}}
@@ -11,13 +12,15 @@
 <header class="bar"><span class="logo">MiLive Perfiles</span><button class="btn secondary" onclick="history.length>1?history.back():location.href='index.html'">Volver</button></header>
 <main class="container">
   <section class="card">
-    <div class="profile"><div id="avatar" class="avatar">M</div><div><h1 id="name" style="margin:0">MiLive</h1><p id="email" class="muted"></p><p id="country" class="muted"></p><p id="bio" class="muted"></p></div></div>
+    <div id="cover" class="cover-preview" aria-label="Portada del perfil"></div>
+    <div class="profile" style="margin-top:-28px;position:relative;padding-left:14px"><div id="avatar" class="avatar">M</div><div><h1 id="name" style="margin:0">MiLive</h1><p id="email" class="muted"></p><p id="country" class="muted"></p><p id="bio" class="muted"></p><div id="socialLinks"></div></div></div>
     <div class="stats"><div class="stat"><strong id="followers">0</strong>Seguidores</div><div class="stat"><strong id="following">0</strong>Siguiendo</div><div class="stat"><strong id="posts">0</strong>Publicaciones</div></div>
     <p id="notice" class="notice" role="status"></p>
-    <div><button id="follow" class="btn hidden">Seguir</button><button id="message" class="btn secondary hidden">Mensaje</button></div>
+    <div><button id="follow" class="btn hidden">Seguir</button><button id="message" class="btn secondary hidden">Mensaje</button><a id="watchLive" class="btn hidden" style="display:inline-block;text-decoration:none" href="live.html">● Ver transmisión</a></div>
+    <p id="profileProgressLabel" class="muted hidden"></p><div id="profileProgress" class="profile-progress hidden"><span></span></div>
   </section>
-  <section id="edit" class="card hidden"><h3>Editar perfil</h3><input id="editName" maxlength="60" placeholder="Nombre público"><textarea id="editBio" maxlength="180" placeholder="Biografía"></textarea><input id="editCountry" maxlength="60" placeholder="País"><button id="save" class="btn">Guardar perfil</button></section>
-  <section class="card"><h3>Explorar perfiles</h3><input id="search" type="search" placeholder="Buscar personas"><div id="directory"><p class="muted">Cargando perfiles…</p></div></section>
+  <section id="edit" class="card hidden"><h3>Editar perfil</h3><input id="editName" maxlength="60" placeholder="Nombre público"><textarea id="editBio" maxlength="180" placeholder="Biografía"></textarea><input id="editCountry" maxlength="60" placeholder="País"><label for="editPhoto" class="muted">Foto de perfil (enlace HTTPS)</label><input id="editPhoto" type="url" placeholder="https://…"><label for="editCover" class="muted">Foto de portada (enlace HTTPS)</label><input id="editCover" type="url" placeholder="https://…"><label for="editInstagram" class="muted">Instagram (opcional)</label><input id="editInstagram" type="url" placeholder="https://www.instagram.com/…"><label for="editTikTok" class="muted">TikTok (opcional)</label><input id="editTikTok" type="url" placeholder="https://www.tiktok.com/@…"><p class="muted">Vista previa</p><div id="editCoverPreview" class="cover-preview"></div><div id="editPhotoPreview" class="avatar avatar-image" style="margin-top:-24px;position:relative;border:3px solid #151522"></div><p id="completionText" class="muted"></p><div class="profile-progress"><span id="completionBar"></span></div><button id="save" class="btn" style="margin-top:14px">Guardar perfil</button></section>
+  <section class="card"><h3>Explorar perfiles</h3><input id="search" type="search" placeholder="Buscar personas"><div id="directory"><div class="skeleton-card"><span class="skeleton skeleton-medium"></span><span class="skeleton skeleton-long"></span></div></div></section>
 </main>
 <script type="module">
 import{initializeApp}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js';import{getAuth,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js';import{getDatabase,ref,get,update,onValue}from'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
@@ -29,5 +32,7 @@ onAuthStateChanged(auth,async currentUser=>{stops.forEach(stop=>stop());stops=[]
 $('#follow').onclick=async()=>{if(!user||!targetUid)return;$('#follow').disabled=true;try{const value=following?null:true;await update(ref(db),{['following/'+user.uid+'/'+targetUid]:value,['followers/'+targetUid+'/'+user.uid]:value})}catch(error){showError(error)}finally{$('#follow').disabled=false}};
 $('#save').onclick=async()=>{if(!user)return;const name=$('#editName').value.trim(),bio=$('#editBio').value.trim(),country=$('#editCountry').value.trim();if(!name){$('#notice').textContent='Escribe un nombre público.';return}$('#save').disabled=true;try{await update(ref(db),{['users/'+user.uid+'/Name']:name,['users/'+user.uid+'/Bio']:bio,['users/'+user.uid+'/Country']:country,['publicProfiles/'+user.uid]:{Name:name,Bio:bio,Country:country}});$('#notice').textContent='Perfil guardado.'}catch(error){showError(error)}finally{$('#save').disabled=false}};
 </script>
+<script type="module" src="./profile-enhancements.js"></script>
+<script src="./ui.js" defer></script>
 </body>
 </html>

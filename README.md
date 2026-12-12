@@ -17,6 +17,19 @@
 - Mensajes privados con lista de conversaciones.
 - Historias con vistas y reacciones.
 - Compra de regalos con diamantes e inventario personal.
+- Navegación móvil fija, perfiles con vista previa y enlaces sociales, historias y transmisiones destacadas.
+- Transmisiones con estados de conexión, espectadores, reacciones, chat en vivo y controles de pantalla completa.
+- Aplicación web instalable (PWA) con recursos de interfaz disponibles sin conexión.
+
+## Mejoras de interfaz y aplicación móvil
+
+La navegación móvil se muestra en pantallas pequeñas sin reemplazar los menús de escritorio. Los esqueletos de carga se usan mientras llegan las publicaciones, perfiles, mensajes e historias. La portada y la foto de perfil aceptan enlaces HTTPS; los enlaces de Instagram y TikTok se limitan a sus dominios oficiales.
+
+MiLive puede instalarse como aplicación cuando se sirve desde HTTPS. El modo sin conexión conserva únicamente la estructura pública de la aplicación; no almacena en caché mensajes, perfiles autenticados ni respuestas de Firebase.
+
+## Transmisiones en vivo
+
+Cada transmisión se publica bajo el UID de quien la inicia. Los tokens de LiveKit permiten publicar solo al propietario de una sesión activa; los demás usuarios reciben permisos de visualización. Las reglas de Realtime Database limitan el contador de espectadores y el chat a usuarios autenticados y sesiones activas.
 
 ## Seguridad necesaria antes de producción
 

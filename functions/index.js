@@ -32,8 +32,14 @@ exports.livekitToken = onRequest(
       return res.status(401).json({ error: 'Debes iniciar sesión' });
     }
 
+    let decoded;
     try {
-      const decoded = await getAuth().verifyIdToken(idToken);
+      decoded = await getAuth().verifyIdToken(idToken);
+    } catch (error) {
+      return res.status(401).json({ error: 'Sesión inválida' });
+    }
+
+    try {
       const roomName = String(req.body.roomName || '')
         .trim()
         .slice(0, 80)
@@ -41,9 +47,18 @@ exports.livekitToken = onRequest(
       const displayName = String(req.body.displayName || decoded.name || 'Usuario')
         .trim()
         .slice(0, 80);
+      const isHost = req.body.host === true;
 
       if (!roomName) {
         return res.status(400).json({ error: 'Nombre de sala no válido' });
+      }
+
+      const session = (await getDatabase().ref(`liveSessions/${roomName}`).get()).val();
+      if (!session?.active) {
+        return res.status(404).json({ error: 'La transmisión no está activa' });
+      }
+      if (isHost && (roomName !== decoded.uid || session.hostUid !== decoded.uid)) {
+        return res.status(403).json({ error: 'Solo el propietario puede transmitir en esta sala' });
       }
 
       const token = new AccessToken(livekitApiKey.value(), livekitApiSecret.value(), {
@@ -55,9 +70,9 @@ exports.livekitToken = onRequest(
       token.addGrant({
         roomJoin: true,
         room: roomName,
-        canPublish: true,
+        canPublish: isHost,
         canSubscribe: true,
-        canPublishData: true
+        canPublishData: isHost
       });
 
       return res.json({
@@ -66,7 +81,7 @@ exports.livekitToken = onRequest(
       });
     } catch (error) {
       console.error(error);
-      return res.status(401).json({ error: 'Sesión o configuración inválida' });
+      return res.status(500).json({ error: 'No se pudo preparar la transmisión' });
     }
   }
 );

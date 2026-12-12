@@ -23,6 +23,30 @@
         ".write": "auth != null && auth.uid === $uid"
       }
     },
+    "liveSessions": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['hostUid', 'hostName', 'title', 'active', 'startedAt']) && newData.child('hostUid').val() === $uid && newData.child('active').isBoolean() && newData.child('title').isString() && newData.child('title').val().length <= 100 && newData.child('hostName').isString() && newData.child('hostName').val().length <= 80 && newData.child('startedAt').isNumber()"
+      }
+    },
+    "liveViewers": {
+      "$room": {
+        ".read": "auth != null && root.child('liveSessions').child($room).child('active').val() === true",
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid && (!newData.exists() || (root.child('liveSessions').child($room).child('active').val() === true && newData.val() === true))"
+        }
+      }
+    },
+    "liveChat": {
+      "$room": {
+        ".read": "auth != null && root.child('liveSessions').child($room).child('active').val() === true",
+        "$message": {
+          ".write": "auth != null && root.child('liveSessions').child($room).child('active').val() === true && !data.exists() && newData.child('uid').val() === auth.uid",
+          ".validate": "newData.hasChildren(['uid', 'name', 'kind', 'text', 'createdAt']) && newData.child('name').isString() && newData.child('name').val().length <= 80 && newData.child('kind').isString() && (newData.child('kind').val() === 'text' || newData.child('kind').val() === 'heart') && newData.child('text').isString() && newData.child('text').val().length <= 300 && newData.child('createdAt').isNumber()"
+        }
+      }
+    },
     "following": {
       "$uid": {
         ".read": "auth != null",
@@ -118,13 +142,15 @@
     "reports": {
       ".read": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'",
       "$report": {
-        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() !== null) || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')",
+        ".validate": "!newData.exists() || data.exists() || (newData.child('uid').val() === auth.uid && ((newData.child('reason').isString() && newData.child('reason').val().length <= 500) || (newData.child('description').isString() && newData.child('description').val().length <= 500)))"
       }
     },
     "withdrawals": {
       ".read": "auth != null && auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2'",
       "$request": {
-        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')"
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && newData.child('Status').val() === 'Pendiente') || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2')",
+        ".validate": "!newData.exists() || data.exists() || auth.uid === 'xjFcpR2SPkgCqZWuZztK73oRm2m2' || (newData.hasChildren(['uid', 'Amount', 'Status', 'createdAt']) && newData.child('uid').val() === auth.uid && newData.child('Amount').isNumber() && newData.child('Amount').val() > 0 && newData.child('Amount').val() <= root.child('users').child(auth.uid).child('Usdt').val() && newData.child('Status').val() === 'Pendiente' && newData.child('createdAt').isNumber())"
       }
     }
   }
