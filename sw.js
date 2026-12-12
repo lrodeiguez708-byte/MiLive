@@ -14,6 +14,7 @@ const APP_SHELL = [
   './home-enhancements.js',
   './profile-enhancements.js',
   './live-app.js',
+  './api-config.js',
   './manifest.webmanifest',
   './icon.svg'
 ];

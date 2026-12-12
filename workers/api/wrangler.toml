@@ -1,0 +1,9 @@
+name = "milive-api"
+main = "index.js"
+compatibility_date = "2026-12-12"
+workers_dev = true
+
+[vars]
+FIREBASE_API_KEY = "AIzaSyCqxldUuKnaEanWmoZp-qfQOixf85gKyKM"
+FIREBASE_DATABASE_URL = "https://milive-1d50a-default-rtdb.firebaseio.com"
+ALLOWED_ORIGINS = "https://milive-1d50a.web.app,https://milive-1d50a.firebaseapp.com"

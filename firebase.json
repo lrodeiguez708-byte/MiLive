@@ -1,14 +1,10 @@
 {
   "hosting": {
     "public": ".",
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "functions/**", "database.rules.json"]
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "functions/**", "workers/**", "wrangler.toml", "database.rules.json"]
   },
   "database": {
     "rules": "database.rules.json"
   },
-  "functions": [{ "source": "functions", "codebase": "default", "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log"] }],
-  "rewrites": [
-    { "source": "/api/livekit-token", "function": "livekitToken" },
-    { "source": "/api/purchase-gift", "function": "purchaseGift" }
-  ]
+  "functions": [{ "source": "functions", "codebase": "default", "ignore": ["node_modules", ".git", "firebase-debug.log", "firebase-debug.*.log"] }]
 }

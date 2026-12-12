@@ -4,6 +4,7 @@ import {
   getDatabase, ref, get, set, remove, onValue, onDisconnect, push, query, limitToLast
 } from 'https://www.gstatic.com/firebasejs/11.6.0/firebase-database.js';
 import { Room, RoomEvent, Track } from 'https://esm.sh/livekit-client@2.15.3';
+import { API_BASE_URL } from './api-config.js';
 
 const firebaseConfig = {
   apiKey: 'AIzaSyCqxldUuKnaEanWmoZp-qfQOixf85gKyKM',
@@ -68,7 +69,10 @@ function socialStatus(text) {
 
 async function tokenFor(roomId, displayName, host) {
   const idToken = await currentUser.getIdToken();
-  const response = await fetch('/api/livekit-token', {
+  if (API_BASE_URL.includes('YOUR_ACCOUNT_SUBDOMAIN')) {
+    throw new Error('Configura la URL de Cloudflare Workers en api-config.js.');
+  }
+  const response = await fetch(`${API_BASE_URL}/api/livekit-token`, {
     method: 'POST',
     headers: {
       'content-type': 'application/json',
