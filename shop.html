@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MiLive — Tienda</title>
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./ui.css">
 <style>*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#090914;color:#fff}.bar{height:68px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ff3b82}.container{max-width:900px;margin:auto;padding:16px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{border:1px solid #303044;border-radius:18px;background:#151522;padding:16px}.gift{height:120px;border-radius:14px;display:grid;place-items:center;font-size:54px;background:radial-gradient(circle,#64305e55,transparent 60%),#1d1d2b}.muted{color:#aaaabd}.btn{border:0;border-radius:11px;padding:10px 13px;color:#fff;font-weight:bold;background:linear-gradient(90deg,#ff3b82,#8f3cff);width:100%;cursor:pointer}.secondary{background:#272737;border:1px solid #3b3b50}.inventory-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #303044}.notice{min-height:22px;color:#ff9cbc}@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:420px){.grid{grid-template-columns:1fr}}</style>
 </head>
 <body>
@@ -14,6 +15,6 @@ function renderInventory(snapshot){const root=document.querySelector('#inventory
 async function buy(giftId,button){if(!user)return;button.disabled=true;document.querySelector('#notice').textContent='Procesando compra…';try{const token=await user.getIdToken(),response=await fetch('/api/purchase-gift',{method:'POST',headers:{'content-type':'application/json',authorization:`Bearer ${token}`},body:JSON.stringify({giftId})}),data=await response.json();if(!response.ok)throw new Error(data.error||'No se pudo comprar el regalo.');document.querySelector('#balance').textContent='Tus diamantes: '+data.balance;document.querySelector('#notice').textContent='Regalo añadido al inventario.'}catch(error){document.querySelector('#notice').textContent=error.message}finally{button.disabled=false}}
 const shop=document.querySelector('#shop');items.forEach(([id,emoji,name,price])=>{const card=document.createElement('article'),gift=document.createElement('div'),title=document.createElement('h3'),cost=document.createElement('p'),button=document.createElement('button');card.className='card';gift.className='gift';gift.textContent=emoji;title.textContent=name;cost.className='muted';cost.textContent=price+' diamantes';button.className='btn';button.textContent='Comprar';button.onclick=()=>buy(id,button);card.append(gift,title,cost,button);shop.append(card)});
 onAuthStateChanged(auth,currentUser=>{if(!currentUser)return location.href='index.html';user=currentUser;onValue(ref(db,'users/'+user.uid+'/Diamonds'),snapshot=>document.querySelector('#balance').textContent='Tus diamantes: '+(snapshot.val()||0));onValue(ref(db,'inventory/'+user.uid),renderInventory)});
-</script>
+</script><script src="./ui.js" defer></script>
 </body>
 </html>

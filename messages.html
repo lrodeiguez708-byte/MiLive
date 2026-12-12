@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MiLive — Mensajes</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="stylesheet" href="./ui.css"><title>MiLive — Mensajes</title>
 <style>*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#090914;color:#fff}.bar{height:68px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ff3b82}.app{height:calc(100vh - 68px);display:grid;grid-template-columns:300px 1fr}.list,.chat{border-right:1px solid #303044;padding:14px;overflow:auto}.chat{border:0;display:flex;flex-direction:column}.search{width:100%;padding:11px;border:1px solid #353549;border-radius:10px;background:#1d1d2b;color:#fff}.entry{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #303044}.entry button{border:0;border-radius:10px;padding:8px 10px;background:#272737;color:#fff;cursor:pointer}.messages{flex:1;overflow:auto}.message{max-width:78%;margin:8px 0;padding:10px 12px;border-radius:12px;background:#1d1d2b;white-space:pre-wrap;overflow-wrap:anywhere}.own{margin-left:auto;background:#71204a}.composer{display:flex;gap:8px}.composer input{flex:1;padding:12px;border:1px solid #353549;border-radius:10px;background:#171722;color:#fff}.composer button,.btn{border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(90deg,#ff3b82,#8f3cff);color:#fff;font-weight:bold;cursor:pointer}.btn.secondary{background:#272737;border:1px solid #3b3b50}.muted{color:#aaaabd}.notice{min-height:20px;color:#ff9cbc}@media(max-width:700px){.app{grid-template-columns:1fr;height:auto;min-height:calc(100vh - 68px)}.list{border-right:0;border-bottom:1px solid #303044;max-height:42vh}.chat{min-height:55vh}}
 </style>
 </head>
 <body>
 <header class="bar"><span style="font-weight:900">Mensajes privados</span><button class="btn secondary" onclick="location.href='index.html'">Volver</button></header>
 <div class="app">
-  <aside class="list"><input id="search" class="search" placeholder="Buscar usuario"><h3>Conversaciones</h3><div id="conversations"><p class="muted">Cargando…</p></div><h3>Personas</h3><div id="people"></div></aside>
+  <aside class="list"><input id="search" class="search" placeholder="Buscar usuario"><h3>Conversaciones</h3><div id="conversations"><div class="skeleton-card"><span class="skeleton skeleton-medium"></span><span class="skeleton skeleton-long"></span></div></div><h3>Personas</h3><div id="people"><div class="skeleton-card"><span class="skeleton skeleton-long"></span></div></div></aside>
   <main class="chat"><h3 id="title">Selecciona una conversación</h3><p id="notice" class="notice" role="status"></p><div id="messages" class="messages"></div><div class="composer"><input id="text" maxlength="500" placeholder="Escribe un mensaje…" disabled><button id="send" disabled>Enviar</button></div></main>
 </div>
 <script type="module">
@@ -25,5 +25,6 @@ async function send(){const value=$('#text').value.trim();if(!user||!selectedUid
 $('#send').onclick=send;$('#text').onkeydown=event=>{if(event.key==='Enter')send()};
 onAuthStateChanged(auth,currentUser=>{if(!currentUser)return location.href='index.html';user=currentUser;const requested=new URLSearchParams(location.search).get('uid');onValue(ref(db,'publicProfiles'),snapshot=>{peopleSnapshot=snapshot;renderPeople(snapshot);if(requested&&requested!==user.uid)selectConversation(requested)});onValue(ref(db,'directMessages/'+user.uid),snapshot=>{inboxSnapshot=snapshot;renderConversations(snapshot)})});
 </script>
+<script src="./ui.js" defer></script>
 </body>
 </html>
